@@ -22,15 +22,31 @@ const ang=e=>{const r=document.querySelector('.ring').getBoundingClientRect();re
 const idx=a=>((Math.round(-a/72)%5)+5)%5;
 const vis=()=>{const sp=ge.state.spin,m=getComputedStyle(nav()).transform;if(!m||m==='none')return sp;const v=m.match(/-?[\d.e]+/g).map(Number),a=Math.atan2(v[1],v[0])*180/Math.PI;return sp+((((a-sp)%360)+540)%360-180)};
 const far=e=>{const r=document.querySelector('.ring').getBoundingClientRect();return Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2))>r.width*.12};
-addEventListener('pointerdown',e=>{if(location.hash==='#preview'||!ge||e.button>0||D)return;const c=vis(),busy=Math.abs(c-ge.state.spin)>1;D={x:e.clientX,y:e.clientY,a0:ang(e),cur:c,moved:busy,h:[[performance.now(),c]],id:e.pointerId};if(busy){clearTimeout(window._fl);document.body.classList.remove('fling');document.body.classList.add('drag');paint(c)}});
-addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;if(!D.moved){if(Math.hypot(e.clientX-D.x,e.clientY-D.y)<8)return;D.moved=true;document.body.classList.add('drag');document.body.classList.remove('fling')}
+// Mouse and pen use pointer events. Fingers use touch events, which iPhone keeps sending until the finger lifts.
+const down=e=>{const c=vis(),busy=Math.abs(c-ge.state.spin)>1;D={x:e.clientX,y:e.clientY,a0:ang(e),cur:c,moved:busy,h:[[performance.now(),c]],id:e.id};if(busy){clearTimeout(window._fl);document.body.classList.remove('fling');document.body.classList.add('drag');paint(c)}};
+const move=e=>{if(!D||e.id!==D.id)return;if(!D.moved){if(Math.hypot(e.clientX-D.x,e.clientY-D.y)<8)return;D.moved=true;document.body.classList.add('drag');document.body.classList.remove('fling')}
  if(!far(e)){D.a0=ang(e);return}let d=ang(e)-D.a0;d=((d+540)%360)-180;D.a0+=d;D.cur+=d;paint(D.cur);const t=performance.now();D.h.push([t,D.cur]);while(D.h.length>2&&t-D.h[0][0]>90)D.h.shift();
- const i=idx(D.cur);if(i!==ge.state.at)ge.setState({at:i})});
-const end=e=>{if(!D||e.pointerId!==D.id)return;const d=D;D=null;if(!d.moved)return;
+ const i=idx(D.cur);if(i!==ge.state.at)ge.setState({at:i})};
+const end=e=>{if(!D||e.id!==D.id)return false;const d=D;D=null;if(!d.moved)return false;
  const a=d.h[0],b=d.h[d.h.length-1],v=b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0]):0;const fin=Math.round((d.cur+Math.max(-1.6,Math.min(1.6,v))*260)/72)*72;
  document.body.classList.remove('drag');document.body.classList.add('fling');requestAnimationFrame(()=>{paint(fin);ge.setState({at:idx(fin),spin:fin})});
  clearTimeout(window._fl);window._fl=setTimeout(()=>document.body.classList.remove('fling'),950);
- const k=ev=>{ev.stopPropagation();ev.preventDefault()};addEventListener('click',k,{capture:true,once:true});setTimeout(()=>removeEventListener('click',k,{capture:true}),50)};
-addEventListener('touchmove',e=>{if(location.hash!=='#preview'&&e.cancelable)e.preventDefault()},{passive:false});addEventListener('pointerup',end);addEventListener('pointercancel',end);
+ return true};
+if(location.hash!=='#preview'){
+ const m=e=>({id:'p'+e.pointerId,clientX:e.clientX,clientY:e.clientY}),f=q=>({id:'t'+q.identifier,clientX:q.clientX,clientY:q.clientY});
+ const noClick=()=>{const k=ev=>{ev.stopPropagation();ev.preventDefault()};addEventListener('click',k,{capture:true,once:true});setTimeout(()=>removeEventListener('click',k,{capture:true}),50)};
+ const up=e=>{if(e.pointerType!=='touch'&&end(m(e)))noClick()};
+ addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'&&ge&&e.button===0)down(m(e))});
+ addEventListener('pointermove',e=>{if(e.pointerType!=='touch')move(m(e))});
+ addEventListener('pointerup',up);addEventListener('pointercancel',up);
+ const no={passive:false};
+ addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault();
+  // a lone finger always starts afresh, even if the last one was never reported as lifted
+  if(ge&&(e.touches.length===1||!D))down(f(e.changedTouches[0]))},no);
+ addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault();for(const q of e.changedTouches)move(f(q))},no);
+ addEventListener('touchend',e=>{if(e.cancelable)e.preventDefault();for(const q of e.changedTouches){const mine=D&&D.id==='t'+q.identifier;
+  if(mine&&!end(f(q))){const el=document.elementFromPoint(q.clientX,q.clientY),b=el&&el.closest('button');if(b)b.click()}}},no);
+ addEventListener('touchcancel',e=>{for(const q of e.changedTouches)end(f(q))});
+}
 };location.hash==="#preview"&&!matchMedia("(prefers-reduced-motion:reduce)").matches&&(new IntersectionObserver(t=>{de=t[t.length-1].isIntersecting}).observe(document.documentElement),(t=>Fe(e=>t.go(e%5),2800))(ge));})();
 </script></body></html>
