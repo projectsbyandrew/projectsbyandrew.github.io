@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Andrew</title>
+<meta name="claude:search" content="A two-page personal website with a Home page and a Projects page. The name sits top left with two plain text links under it. One large blue circle on Home shrinks into the full stop after the name on Projects, and project tiles play live previews of interactive website layouts.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--bg:#DCDCE0;--card:#FFFFFF;--paper:#F7F5F6;--ink:#161618;--soft:#55555D;--blue:#0066FF}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;overflow-x:clip;position:relative;min-height:100svh}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:20px}
+[hidden]{display:none!important}
+#stage{position:absolute;left:0;top:0;width:100%;height:100svh;overflow:hidden;pointer-events:none;z-index:0}
+#sun{position:absolute;box-shadow:0 0 0 0 #fff;border-radius:50%;background:var(--blue);left:0;top:0;width:var(--d);height:var(--d);transform:translate(calc(var(--x) - 50%),calc(var(--y) - 50%));transition:width 1.3s cubic-bezier(.6,0,.12,1),height 1.3s cubic-bezier(.6,0,.12,1),transform 1.3s cubic-bezier(.6,0,.12,1)}
+header,#all,#one{position:relative;z-index:1}
+header,main,#one{max-width:1260px;margin:auto;padding-inline:clamp(20px,6vw,72px)}
+header{padding-block:clamp(40px,10svh,120px) clamp(28px,5vw,48px)}
+header h1{display:inline-block;margin:0;font-size:clamp(64px,13vw,168px);line-height:1;letter-spacing:-.05em;font-weight:500;animation:up 1s .2s cubic-bezier(.2,.7,.2,1) both}
+nav{display:flex;gap:28px;margin-top:22px}
+nav a{display:inline-flex;align-items:center;min-height:44px;font-size:19px;color:var(--soft);position:relative;transition:color .3s}
+nav a[aria-current=page]{color:var(--ink)}
+@media(hover:hover){nav a:not([aria-current]):hover{color:var(--ink)}nav a:not([aria-current]):hover::after{transform:none;background:#A9A9B2}}
+nav a::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:2px;background:var(--blue);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+nav a[aria-current=page]::after{transform:none}
+.lede{margin:10px 0 0;color:var(--soft)}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+main{padding-bottom:80px}
+main h2{margin:0;font-size:clamp(32px,4.5vw,48px);line-height:1;letter-spacing:-.045em;font-weight:500}
+iframe{border:0;display:block;background:var(--paper)}
+#grid{container-type:inline-size;margin-top:clamp(24px,4vw,44px)}
+#pile{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));grid-template-rows:42cqw 40cqw 33cqw;gap:18px}
+.card{display:flex;flex-direction:column;grid-column:span var(--c);background:var(--card);border-radius:20px;padding:0 7px 7px;transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s;animation:land .8s calc(var(--z)*.1s) cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes land{from{opacity:0;transform:translateY(24px)}}
+.shot{position:relative;overflow:hidden;border-radius:14px;flex:1;min-height:0;background:var(--paper)}
+.shot iframe{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+.name{display:flex;align-items:center;gap:9px;height:40px;padding:0 8px;font-size:15px;white-space:nowrap}
+.name>*{flex:none}.name b{font-weight:600}.name span{color:var(--soft)}
+@media(hover:hover){.card:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(22,22,24,.09)}}
+#one{position:fixed;inset:0;z-index:5;max-width:none;padding:0;background:#fff;animation:open .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes open{from{opacity:0;transform:scale(.97)}}
+#live{display:block;width:100%;height:100%;border:0;background:#fff}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#back{position:fixed;right:12px;top:12px;z-index:8;width:48px;height:48px;border-radius:24px}
+#back-old span{position:absolute;right:46px;top:9px;background:#fff;color:var(--ink);font-size:15px;font-weight:500;padding:5px 12px;border-radius:15px;box-shadow:0 4px 14px rgba(0,0,0,.12);opacity:0;transform:translateX(6px);transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap}
+.quick #sun{transition-duration:.45s;transition-timing-function:cubic-bezier(.3,1.4,.5,1)}
+.full.hov #sun{width:calc(var(--d) * 1.3);height:calc(var(--d) * 1.3)}
+.hd #sun{width:calc(var(--d) * 1.3);height:calc(var(--d) * 1.3)}
+#homedot{position:absolute;z-index:3;width:44px;height:44px;border-radius:22px;transform:translate(-50%,-50%)}
+header{position:relative}
+.full #stage{z-index:7;overflow:visible}
+.full{overflow:hidden}
+.bar{display:flex;align-items:center;min-height:44px}.bar a,.turn a{display:inline-flex;align-items:center;min-height:44px}
+#title{margin:8px 0 4px;font-size:clamp(28px,4vw,40px);letter-spacing:-.035em;line-height:1.1;font-weight:500;outline:0}
+.when{color:var(--soft)}#kind{margin:0 0 12px;font-size:15px}#say{margin:0 0 8px;max-width:560px}
+#credit{margin:0 0 24px;font-size:14px;color:var(--soft)}#credit a{display:inline-block;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+.frame{background:var(--card);border-radius:22px;padding:8px}
+.frame iframe{width:100%;height:min(74vh,760px);border-radius:15px}
+#hint{margin:12px 0 0;text-align:center;color:var(--soft);font-size:15px}
+.turn{display:flex;justify-content:space-between;margin-top:28px;border-top:1px solid #C4C4CA;padding-top:16px}
+@media(max-width:760px){#pile{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;gap:12px}.card{grid-column:span var(--m)}.shot{flex:none;aspect-ratio:var(--a)}
+.half .name{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;height:58px;line-height:1.35}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+nav a::after{display:none}
+nav a{color:rgba(22,22,24,.42)}
+.full.mid #back{display:none}
+.full.mid #sun{visibility:hidden}
+@keyframes fade{from{opacity:0}}@keyframes fadeout{to{opacity:0}}
+#all:not([hidden]){animation:fade .6s .25s ease both}
+.leave #all{animation:fadeout .4s ease both;pointer-events:none}
+.card{animation:none}
+.shot iframe{opacity:0;transition:opacity .6s ease}.shot iframe.ok{opacity:1}
+nav a{transition:color .6s ease}
+</style></head><body>
+<div id="stage" aria-hidden="true"><div id="sun"></div></div>
+<header><h1 id="nm">Andrew<i id="bl" aria-hidden="true" style="display:inline-block;width:0;height:0"></i></h1><nav aria-label="Pages"><a href="#home" id="t-home">Home</a><a href="#projects" id="t-proj">Projects</a></nav><a id="homedot" href="#home" aria-label="Home" hidden></a></header>
+<main id="all" hidden><h2>Projects</h2><p class="lede">Ideas of mine, built with Claude.</p><div id="grid"><div id="pile"></div></div></main>
+<article id="one" hidden><h1 id="title" class="vh"></h1><iframe id="live" title=""></iframe><a id="back" href="#projects" aria-label="Back to Projects"></a></article>
+<script>{
+const web='Website layout';
+// file, name, category, description, hint, preview width, then its place in the grid
+const items=[
+ ['laundry','Laundry in 3D','3D room','A real laundry, modelled in 3D for choosing paint colours.','Drag to look around',700,'--c:8;--m:2;--a:1/1'],
+ ['one-circle','One circle',web,'One blue circle moves and changes size to make every page.','Tap a page name',860,'--c:12;--m:2;--a:4/3'],
+ ['horizon','Horizon','Home page layout','The sun rises when the page opens, and sets as you scroll down.','Scroll down',1000,'--c:20;--m:2;--a:3/2'],
+ ['one-sentence','One sentence',web,'The whole site is a sentence. Each part grows when you choose it.','Tap a line',800,'--c:8;--m:2;--a:4/3'],
+ ['unfold','Unfold',web,'The menu is the page. Each section is a fold of paper, and opening one closes the last.','Tap a fold',600,'--c:6;--m:1;--a:3/4'],
+ ['orbit','Orbit',web,'The menu is a ring. Choosing a page turns the ring until that page is at the top.','Tap a point on the ring',600,'--c:6;--m:1;--a:3/4']];
+const $=id=>document.getElementById(id);
+$('pile').innerHTML=items.map(([s,n,k,,,w,at],i)=>`<a class="card${/--m:1/.test(at)?' half':''}" style="--z:${i+1};${at}" href="#${s}"><div class="name"><b>${n}</b><span>${k}</span></div><div class="shot" data-w="${w}"><iframe data-src="${s}.html#preview" tabindex="-1" aria-hidden="true" title=""></iframe></div></a>`).join('');
+const fit=e=>{for(const{target:t,contentRect:r}of e){if(!r.width)continue;const f=t.firstElementChild,w=+t.dataset.w;f.style.width=w+'px';f.style.height=Math.ceil(w*r.height/r.width)+'px';f.style.transform=`scale(${r.width/w})`}};
+const size=new ResizeObserver(fit);document.querySelectorAll('.shot').forEach(s=>size.observe(s));
+const sun=$('sun').style;
+let view='home';
+const place=()=>{
+ const W=document.documentElement.clientWidth,H=$('stage').clientHeight,m=Math.min(W,H);let x,y,d;
+ const n=$('nm'),r=n.getBoundingClientRect(),f=parseFloat(getComputedStyle(n).fontSize);
+ if(view==='home'){if(W<700){x=W*.62;y=H*.74;d=W*1.05}else{x=W*.74;y=H*.62;d=Math.min(W*.62,H*.62)}}
+ else if(view==='one'){d=16;x=W-36;if(document.body.classList.contains('mid')){x=matchMedia('(min-width:860px),(orientation:landscape) and (max-height:520px)').matches?(W-Math.min(400,Math.max(330,W*.34)))/2:W/2;document.body.style.setProperty('--mx',x+'px')}y=scrollY+36}
+ else{d=f*.15;x=r.right+scrollX+f*.03+d/2;y=$('bl').getBoundingClientRect().top+scrollY-d*.47}
+ sun.setProperty('--x',x+'px');sun.setProperty('--y',y+'px');sun.setProperty('--d',d+'px');
+ const hd=$('homedot');hd.hidden=view!=='all';if(view==='all'){const hr=document.querySelector('header').getBoundingClientRect();hd.style.left=(x-hr.left-scrollX)+'px';hd.style.top=(y-hr.top-scrollY)+'px'}};
+addEventListener('resize',place);
+let back=0,first=true;
+const show=()=>{
+ const h=location.hash.slice(1),i=items.findIndex(x=>x[0]===h);
+ const next=i>=0?'one':h==='projects'?'all':'home';
+ if(view==='all'&&next==='one')back=scrollY;
+ const was=view;view=next;document.body.classList.toggle('mid',i>=0&&items[i][0]==='laundry');document.body.classList.remove('idle');clearTimeout(window._idle);if(i>=0)window._idle=setTimeout(()=>document.body.classList.add('idle'),2500);
+ clearTimeout(window._lv);document.body.classList.remove('leave');$('all').removeAttribute('style');if(was==='all'&&view==='home'){const A=$('all'),o=A.getBoundingClientRect();Object.assign(A.style,{position:'fixed',top:(o.top+scrollY)+'px',left:o.left+'px',width:o.width+'px',margin:0});document.body.classList.add('leave');window._lv=setTimeout(()=>{A.hidden=true;A.removeAttribute('style');document.body.classList.remove('leave')},420)}else $('all').hidden=view==='home';$('one').hidden=view!=='one';document.body.classList.toggle('full',view==='one');
+ $('t-home').removeAttribute('aria-current');$('t-proj').removeAttribute('aria-current');
+ $(view==='home'?'t-home':'t-proj').setAttribute('aria-current','page');
+ if(view==='all')document.querySelectorAll('.shot iframe:not([src])').forEach(f=>{f.onload=()=>setTimeout(()=>f.classList.add('ok'),120);f.src=f.dataset.src});
+ if(view!=='one')$('live').removeAttribute('src');
+ if(view==='home'){document.title='Andrew';scrollTo(0,0)}
+ else if(view==='all'){document.title='Projects · Andrew';scrollTo(0,was==='one'?back:0)}
+ else{const[s,n,kind,say,hint]=items[i];
+  document.title=n+' · Andrew';$('title').textContent=n;
+  $('live').title=n+', working version';$('live').src=s+'.html';
+  }
+ place();setTimeout(place,1300);first=false};
+addEventListener('hashchange',show);show();
+{const b=document.body,q=on=>{b.classList.add('quick');clearTimeout(b._q)};
+ const hov=(el,c)=>{const on=()=>{q();b.classList.add(c)},off=()=>{b.classList.remove(c);b._q=setTimeout(()=>b.classList.remove('quick'),500)};
+  el.addEventListener('pointerenter',on);el.addEventListener('pointerleave',off);el.addEventListener('focus',on);el.addEventListener('blur',off);el.addEventListener('click',()=>{b.classList.remove(c,'quick')})};
+ hov($('back'),'hov');hov($('homedot'),'hd')}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&view==='one')location.hash='projects'});
+}</script></body></html>
