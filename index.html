@@ -73,6 +73,7 @@ nav a{color:rgba(22,22,24,.42)}
 nav a{transition:color .6s ease}
 #sun{width:1200px;height:1200px;transform:translate(calc(var(--x) - 600px),calc(var(--y) - 600px)) scale(calc(var(--s,0) * var(--k,1)));transition:transform 1.3s cubic-bezier(.6,0,.12,1);will-change:transform;backface-visibility:hidden}
 .full.hov #sun,.hd #sun{width:1200px;height:1200px;--k:1.3}
+.full.mid #back{display:block!important;right:auto;left:calc(var(--bx) - 24px);top:calc(var(--by) - 24px)}.full.mid #sun{visibility:visible!important}
 </style></head><body>
 <div id="stage" aria-hidden="true"><div id="sun"></div></div>
 <header><h1 id="nm">Andrew<i id="bl" aria-hidden="true" style="display:inline-block;width:0;height:0"></i></h1><nav aria-label="Pages"><a href="#home" id="t-home">Home</a><a href="#projects" id="t-proj">Projects</a></nav><a id="homedot" href="#home" aria-label="Home" hidden></a></header>
@@ -98,7 +99,7 @@ const place=()=>{
  const W=document.documentElement.clientWidth,H=$('stage').clientHeight,m=Math.min(W,H);let x,y,d;
  const n=$('nm'),r=n.getBoundingClientRect(),f=parseFloat(getComputedStyle(n).fontSize);
  if(view==='home'){if(W<700){x=W*.62;y=H*.74;d=W*1.05}else{x=W*.74;y=H*.62;d=Math.min(W*.62,H*.62)}}
- else if(view==='one'){d=16;x=W-36;if(document.body.classList.contains('mid')){x=matchMedia('(min-width:860px),(orientation:landscape) and (max-height:520px)').matches?(W-Math.min(400,Math.max(330,W*.34)))/2:W/2;document.body.style.setProperty('--mx',x+'px')}y=scrollY+36}
+ else if(view==='one'){d=16;x=W-36;if(document.body.classList.contains('mid')){let yy=86;try{const h=$('live').contentDocument.getElementById('help').getBoundingClientRect();if(h.width){x=h.left+h.width/2;yy=h.bottom+26}else x=37}catch(e){x=37}y=scrollY+yy;document.body.style.setProperty('--bx',x+'px');document.body.style.setProperty('--by',yy+'px')}else y=scrollY+36}
  else{d=f*.15;x=r.right+scrollX+f*.03+d/2;y=$('bl').getBoundingClientRect().top+scrollY-d*.47}
  sun.setProperty('--x',x+'px');sun.setProperty('--y',y+'px');sun.setProperty('--d',d+'px');sun.setProperty('--s',d/1200);
  const hd=$('homedot');hd.hidden=view!=='all';if(view==='all'){const hr=document.querySelector('header').getBoundingClientRect();hd.style.left=(x-hr.left-scrollX)+'px';hd.style.top=(y-hr.top-scrollY)+'px'}};
@@ -121,7 +122,7 @@ const show=()=>{
   $('live').title=n+', working version';$('live').src=s+'.html';
   }
  place();setTimeout(place,1300);first=false};
-addEventListener('hashchange',show);show();
+$('live').addEventListener('load',()=>{setTimeout(place,400);setTimeout(place,1500)});addEventListener('hashchange',show);show();
 {const b=document.body,q=on=>{b.classList.add('quick');clearTimeout(b._q)};
  const hov=(el,c)=>{const on=()=>{q();b.classList.add(c)},off=()=>{b.classList.remove(c);b._q=setTimeout(()=>b.classList.remove('quick'),500)};
   el.addEventListener('pointerenter',on);el.addEventListener('pointerleave',off);el.addEventListener('focus',on);el.addEventListener('blur',off);el.addEventListener('click',()=>{b.classList.remove(c,'quick')})};
