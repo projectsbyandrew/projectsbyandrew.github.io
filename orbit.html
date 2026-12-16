@@ -20,7 +20,7 @@ let D=null;const nav=()=>document.querySelector('nav.turn'),labs=()=>document.qu
 const paint=a=>{nav().style.transform=`rotate(${a}deg)`;labs().forEach((l,r)=>l.style.transform=`rotate(${-(r*72+a)}deg)`)};
 const ang=e=>{const r=document.querySelector('.ring').getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI};
 const idx=a=>((Math.round(-a/72)%5)+5)%5;
-const vis=()=>{const sp=ge.state.spin,m=getComputedStyle(nav()).transform;if(!m||m==='none')return sp;const v=m.match(/-?[\d.e]+/g).map(Number),a=Math.atan2(v[1],v[0])*180/Math.PI;return sp+((((a-sp)%360)+540)%360-180)};
+const vis=()=>{const sp=ge.state.spin,m=getComputedStyle(nav()).transform;if(!m||m==='none')return sp;const v=m.slice(m.indexOf('(')+1).split(',').map(parseFloat),a=Math.atan2(v[1],v[0])*180/Math.PI;return sp+((((a-sp)%360)+540)%360-180)};
 const far=e=>{const r=document.querySelector('.ring').getBoundingClientRect();return Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2))>r.width*.12};
 // Mouse and pen use pointer events. Fingers use touch events, which iPhone keeps sending until the finger lifts.
 const down=e=>{const c=vis(),busy=Math.abs(c-ge.state.spin)>1;D={x:e.clientX,y:e.clientY,a0:ang(e),cur:c,moved:busy,h:[[performance.now(),c]],id:e.id};if(busy){clearTimeout(window._fl);document.body.classList.remove('fling');document.body.classList.add('drag');paint(c)}};
@@ -28,7 +28,7 @@ const move=e=>{if(!D||e.id!==D.id)return;if(!D.moved){if(Math.hypot(e.clientX-D.
  if(!far(e)){D.a0=ang(e);return}let d=ang(e)-D.a0;d=((d+540)%360)-180;D.a0+=d;D.cur+=d;paint(D.cur);const t=performance.now();D.h.push([t,D.cur]);while(D.h.length>2&&t-D.h[0][0]>90)D.h.shift();
  const i=idx(D.cur);if(i!==ge.state.at)ge.setState({at:i})};
 const end=e=>{if(!D||e.id!==D.id)return false;const d=D;D=null;if(!d.moved)return false;
- const a=d.h[0],b=d.h[d.h.length-1],v=b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0]):0;const fin=Math.round((d.cur+Math.max(-1.6,Math.min(1.6,v))*260)/72)*72;
+ const a=d.h[0],b=d.h[d.h.length-1],v=b[0]>a[0]&&performance.now()-b[0]<80?(b[1]-a[1])/(b[0]-a[0]):0;const fin=Math.round((d.cur+Math.max(-1.6,Math.min(1.6,v))*260)/72)*72;
  document.body.classList.remove('drag');document.body.classList.add('fling');requestAnimationFrame(()=>{paint(fin);ge.setState({at:idx(fin),spin:fin})});
  clearTimeout(window._fl);window._fl=setTimeout(()=>document.body.classList.remove('fling'),950);
  return true};
@@ -39,14 +39,15 @@ if(location.hash!=='#preview'){
  addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'&&ge&&e.button===0)down(m(e))});
  addEventListener('pointermove',e=>{if(e.pointerType!=='touch')move(m(e))});
  addEventListener('pointerup',up);addEventListener('pointercancel',up);
- const no={passive:false};
- addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault();
+ // The main site catches fingers itself and calls these, because iPhone can drop touches inside an embedded page.
+ const each=(e,g)=>{for(let n=0;n<e.changedTouches.length;n++)g(f(e.changedTouches[n]))};
+ const touch=window.orbitTouch={
   // a lone finger always starts afresh, even if the last one was never reported as lifted
-  if(ge&&(e.touches.length===1||!D))down(f(e.changedTouches[0]))},no);
- addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault();for(const q of e.changedTouches)move(f(q))},no);
- addEventListener('touchend',e=>{if(e.cancelable)e.preventDefault();for(const q of e.changedTouches){const mine=D&&D.id==='t'+q.identifier;
-  if(mine&&!end(f(q))){const el=document.elementFromPoint(q.clientX,q.clientY),b=el&&el.closest('button');if(b)b.click()}}},no);
- addEventListener('touchcancel',e=>{for(const q of e.changedTouches)end(f(q))});
+  touchstart:e=>{if(ge&&(e.touches.length===1||!D))down(f(e.changedTouches[0]))},
+  touchmove:e=>each(e,move),
+  touchend:e=>each(e,q=>{const mine=D&&D.id===q.id;if(mine&&!end(q)){const el=document.elementFromPoint(q.clientX,q.clientY),b=el&&el.closest('button');if(b)b.click()}}),
+  touchcancel:e=>each(e,end)};
+ for(const k in touch)document.querySelector('main').addEventListener(k,e=>{if(e.cancelable)e.preventDefault();touch[k](e)},{passive:false});
 }
 };location.hash==="#preview"&&!matchMedia("(prefers-reduced-motion:reduce)").matches&&(new IntersectionObserver(t=>{de=t[t.length-1].isIntersecting}).observe(document.documentElement),(t=>Fe(e=>t.go(e%5),2800))(ge));})();
 </script></body></html>

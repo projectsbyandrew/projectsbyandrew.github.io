@@ -75,6 +75,9 @@ nav a{transition:color .6s ease}
 #sun{width:1200px;height:1200px;transform:translate(calc(var(--x) - 600px),calc(var(--y) - 600px)) scale(calc(var(--s,0) * var(--k,1)));transition:transform 1.3s cubic-bezier(.6,0,.12,1);will-change:transform;backface-visibility:hidden}
 .full.hov #sun,.hd #sun{width:1200px;height:1200px;--k:1.3}
 .full.mid #back{display:block!important;left:calc(var(--bx) - 24px);top:calc(var(--by) - 24px)}.full.mid #sun{visibility:visible!important}
+/* on touch screens, a clear sheet over Orbit that catches the finger */
+#pad{position:fixed;inset:0;z-index:6;display:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+@media (any-pointer:coarse){.full.ring #pad{display:block}}
 </style></head><body>
 <div id="stage" aria-hidden="true"><div id="sun"></div></div>
 <header><h1 id="nm">Andrew<i id="bl" aria-hidden="true" style="display:inline-block;width:0;height:0"></i></h1><nav aria-label="Pages"><a href="#home" id="t-home">Home</a><a href="#projects" id="t-proj">Projects</a></nav><a id="homedot" href="#home" aria-label="Home" hidden></a></header>
@@ -91,7 +94,7 @@ const items=[
  ['unfold','Unfold',web,'The menu is the page. Each section is a fold of paper, and opening one closes the last.','Tap a fold',600,'--c:6;--m:1;--a:3/4'],
  ['orbit','Orbit',web,'The menu is a ring. Choosing a page turns the ring until that page is at the top.','Tap a point on the ring',600,'--c:6;--m:1;--a:3/4']];
 const $=id=>document.getElementById(id);
-$('pile').innerHTML=items.map(([s,n,k,,,w,at],i)=>`<a class="card${/--m:1/.test(at)?' half':''}" style="--z:${i+1};${at}" href="#${s}"><div class="name"><b>${n}</b><span>${k}</span></div><div class="shot" data-w="${w}"><iframe data-src="${s}.html?v=12170010#preview" tabindex="-1" aria-hidden="true" title=""></iframe></div></a>`).join('');
+$('pile').innerHTML=items.map(([s,n,k,,,w,at],i)=>`<a class="card${/--m:1/.test(at)?' half':''}" style="--z:${i+1};${at}" href="#${s}"><div class="name"><b>${n}</b><span>${k}</span></div><div class="shot" data-w="${w}"><iframe data-src="${s}.html?v=12171240#preview" tabindex="-1" aria-hidden="true" title=""></iframe></div></a>`).join('');
 const fit=e=>{for(const{target:t,contentRect:r}of e){if(!r.width)continue;const f=t.firstElementChild,w=+t.dataset.w;f.style.width=w+'px';f.style.height=Math.ceil(w*r.height/r.width)+'px';f.style.transform=`scale(${r.width/w})`}};
 const size=new ResizeObserver(fit);document.querySelectorAll('.shot').forEach(s=>size.observe(s));
 const sun=$('sun').style;
@@ -120,7 +123,7 @@ const show=()=>{
  else if(view==='all'){document.title='Projects · Andrew';scrollTo(0,was==='one'?back:0)}
  else{const[s,n,kind,say,hint]=items[i];
   document.title=n+' · Andrew';$('title').textContent=n;
-  $('live').title=n+', working version';$('live').src=s+'.html?v=12170010';
+  $('live').title=n+', working version';$('live').src=s+'.html?v=12171240';
   }
  place();setTimeout(place,1300);first=false};
 $('live').addEventListener('load',()=>{setTimeout(place,400);setTimeout(place,1500)});addEventListener('hashchange',show);show();
@@ -128,5 +131,12 @@ $('live').addEventListener('load',()=>{setTimeout(place,400);setTimeout(place,15
  const hov=(el,c)=>{const on=()=>{q();b.classList.add(c)},off=()=>{b.classList.remove(c);b._q=setTimeout(()=>b.classList.remove('quick'),500)};
   el.addEventListener('pointerenter',on);el.addEventListener('pointerleave',off);el.addEventListener('focus',on);el.addEventListener('blur',off);el.addEventListener('click',()=>{b.classList.remove(c,'quick')})};
  hov($('back'),'hov');hov($('homedot'),'hd')}
+// Orbit: catch fingers here and pass them on. iPhone can drop touches inside an embedded page.
+{const pad=document.createElement('div');pad.id='pad';pad.setAttribute('aria-hidden','true');document.body.append(pad);
+ const on=()=>document.body.classList.toggle('ring',location.hash==='#orbit');addEventListener('hashchange',on);on();
+ for(const k of ['touchstart','touchmove','touchend','touchcancel'])pad.addEventListener(k,e=>{if(e.cancelable)e.preventDefault();const t=$('live').contentWindow.orbitTouch;if(t)t[k](e)},{passive:false});
+ // a mouse on a touch-screen laptop goes straight through to Orbit
+ pad.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')pad.style.pointerEvents='none'});
+ addEventListener('touchstart',()=>{pad.style.pointerEvents=''},{passive:true})}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&view==='one')location.hash='projects'});
 }</script></body></html>
