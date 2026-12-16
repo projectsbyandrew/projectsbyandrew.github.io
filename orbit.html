@@ -20,9 +20,11 @@ let D=null;const nav=()=>document.querySelector('nav.turn'),labs=()=>document.qu
 const paint=a=>{nav().style.transform=`rotate(${a}deg)`;labs().forEach((l,r)=>l.style.transform=`rotate(${-(r*72+a)}deg)`)};
 const ang=e=>{const r=document.querySelector('.ring').getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI};
 const idx=a=>((Math.round(-a/72)%5)+5)%5;
-addEventListener('pointerdown',e=>{if(location.hash==='#preview'||!ge||e.button>0)return;D={x:e.clientX,y:e.clientY,a0:ang(e),s0:ge.state.spin,cur:ge.state.spin,moved:false,h:[[performance.now(),ge.state.spin]],id:e.pointerId}});
+const vis=()=>{const sp=ge.state.spin,m=getComputedStyle(nav()).transform;if(!m||m==='none')return sp;const v=m.match(/-?[\d.e]+/g).map(Number),a=Math.atan2(v[1],v[0])*180/Math.PI;return sp+((((a-sp)%360)+540)%360-180)};
+const far=e=>{const r=document.querySelector('.ring').getBoundingClientRect();return Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2))>r.width*.12};
+addEventListener('pointerdown',e=>{if(location.hash==='#preview'||!ge||e.button>0||D)return;const c=vis(),busy=Math.abs(c-ge.state.spin)>1;D={x:e.clientX,y:e.clientY,a0:ang(e),cur:c,moved:busy,h:[[performance.now(),c]],id:e.pointerId};if(busy){clearTimeout(window._fl);document.body.classList.remove('fling');document.body.classList.add('drag');paint(c)}});
 addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;if(!D.moved){if(Math.hypot(e.clientX-D.x,e.clientY-D.y)<8)return;D.moved=true;document.body.classList.add('drag');document.body.classList.remove('fling')}
- let d=ang(e)-D.a0;d=((d+540)%360)-180;D.a0+=d;D.cur+=d;paint(D.cur);const t=performance.now();D.h.push([t,D.cur]);while(D.h.length>2&&t-D.h[0][0]>90)D.h.shift();
+ if(!far(e)){D.a0=ang(e);return}let d=ang(e)-D.a0;d=((d+540)%360)-180;D.a0+=d;D.cur+=d;paint(D.cur);const t=performance.now();D.h.push([t,D.cur]);while(D.h.length>2&&t-D.h[0][0]>90)D.h.shift();
  const i=idx(D.cur);if(i!==ge.state.at)ge.setState({at:i})});
 const end=e=>{if(!D||e.pointerId!==D.id)return;const d=D;D=null;if(!d.moved)return;
  const a=d.h[0],b=d.h[d.h.length-1],v=b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0]):0;const fin=Math.round((d.cur+Math.max(-1.6,Math.min(1.6,v))*260)/72)*72;
