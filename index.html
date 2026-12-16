@@ -113,7 +113,7 @@ const show=()=>{
  clearTimeout(window._lv);document.body.classList.remove('leave');$('all').removeAttribute('style');if(was==='all'&&view==='home'){const A=$('all'),o=A.getBoundingClientRect();Object.assign(A.style,{position:'fixed',top:(o.top+scrollY)+'px',left:o.left+'px',width:o.width+'px',margin:0});document.body.classList.add('leave');window._lv=setTimeout(()=>{A.hidden=true;A.removeAttribute('style');document.body.classList.remove('leave')},420)}else $('all').hidden=view==='home';$('one').hidden=view!=='one';document.body.classList.toggle('full',view==='one');
  $('t-home').removeAttribute('aria-current');$('t-proj').removeAttribute('aria-current');
  $(view==='home'?'t-home':'t-proj').setAttribute('aria-current','page');
- if(view==='all')setTimeout(()=>document.querySelectorAll('.shot iframe:not([src])').forEach((f,j)=>setTimeout(()=>{f.onload=()=>setTimeout(()=>f.classList.add('ok'),120);f.src=f.dataset.src},j*180)),first?0:1400);
+ if(view==='all')setTimeout(()=>document.querySelectorAll('.shot iframe:not([src])').forEach((f,j)=>setTimeout(()=>{f.addEventListener('load',()=>setTimeout(()=>f.classList.add('ok'),120));setTimeout(()=>f.classList.add('ok'),2200);f.src=f.dataset.src},j*180)),first?0:1400);
  if(view!=='one')$('live').removeAttribute('src');
  if(view==='home'){document.title='Andrew';scrollTo(0,0)}
  else if(view==='all'){document.title='Projects · Andrew';scrollTo(0,was==='one'?back:0)}
