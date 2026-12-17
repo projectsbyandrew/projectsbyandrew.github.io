@@ -85,7 +85,7 @@ a{-webkit-tap-highlight-color:transparent}
 .quick #sun{transition-duration:.45s;transition-timing-function:cubic-bezier(.3,1.4,.5,1)}
 .hd #sun{--k:1.3}
 .press #sun{transition-duration:.16s;transition-timing-function:cubic-bezier(.2,.6,.3,1)}
-/* first opening: Home is simply there; elsewhere the dot appears in place just after the name */
+/* the dot appears in place: just after the name on first opening, and just after a project opens */
 .wait #sun{transition:none}
 .arrive #sun{transition:clip-path .45s cubic-bezier(.2,.7,.2,1) .3s}
 /* leaving a project: the dot sets off at once and the project fades out under it */
@@ -124,32 +124,35 @@ const place=()=>{
  const hd=$('homedot');hd.hidden=view!=='all';if(view==='all'){const hr=document.querySelector('header').getBoundingClientRect();hd.style.left=(x-hr.left-scrollX)+'px';hd.style.top=(y-hr.top-scrollY)+'px'}};
 addEventListener('resize',place);
 let back=0,first=true;const b0=document.body.classList;
-let shown;
+// swap the project in place, so the browser's back button needs one click
+let loaded='about:blank';
+const load=u=>{if(u!==loaded){loaded=u;$('live').contentWindow.location.replace(u==='about:blank'?u:new URL(u,document.baseURI).href)}};
+let shown,turn=0;
+const appear=()=>{const me=++turn;b0.add('wait');sun.setProperty('--k',0);void $('sun').offsetWidth;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{if(me!==turn)return;b0.remove('wait');b0.add('arrive');sun.removeProperty('--k');setTimeout(()=>{if(me===turn)b0.remove('arrive')},900)}))};
 const show=()=>{shown=location.hash;
  const h=location.hash.slice(1),i=items.findIndex(x=>x[0]===h);
  const next=i>=0?'one':h==='projects'?'all':'home';
  if(view==='all'&&next==='one')back=scrollY;
- const was=view;view=next;document.body.classList.toggle('mid',i>=0&&items[i][0]==='laundry');document.body.classList.remove('idle');clearTimeout(window._idle);if(i>=0)window._idle=setTimeout(()=>document.body.classList.add('idle'),2500);
- clearTimeout(window._lv);document.body.classList.remove('leave');$('all').removeAttribute('style');if(was==='all'&&view==='home'){const A=$('all'),o=A.getBoundingClientRect();Object.assign(A.style,{position:'fixed',top:(o.top+scrollY)+'px',left:o.left+'px',width:o.width+'px',margin:0});document.body.classList.add('leave');window._lv=setTimeout(()=>{A.hidden=true;A.removeAttribute('style');document.body.classList.remove('leave')},420)}else $('all').hidden=view==='home';clearTimeout(window._cl);clearTimeout(window._cf);b0.remove('closing','fading');const shut=was==='one'&&view==='all';if(shut){b0.add('closing','fading');window._cf=setTimeout(()=>{b0.remove('fading');$('one').hidden=true;$('live').removeAttribute('src')},260);window._cl=setTimeout(()=>b0.remove('closing'),850)}else $('one').hidden=view!=='one';document.body.classList.toggle('full',view==='one');
+ const was=view;view=next;if(!first){turn++;b0.remove('wait','arrive');sun.removeProperty('--k')}const enter=!first&&next==='one'&&was!=='one';if(enter)b0.add('wait');document.body.classList.toggle('mid',i>=0&&items[i][0]==='laundry');document.body.classList.remove('idle');clearTimeout(window._idle);if(i>=0)window._idle=setTimeout(()=>document.body.classList.add('idle'),2500);
+ clearTimeout(window._lv);document.body.classList.remove('leave');$('all').removeAttribute('style');if(was==='all'&&view==='home'){const A=$('all'),o=A.getBoundingClientRect();Object.assign(A.style,{position:'fixed',top:(o.top+scrollY)+'px',left:o.left+'px',width:o.width+'px',margin:0});document.body.classList.add('leave');window._lv=setTimeout(()=>{A.hidden=true;A.removeAttribute('style');document.body.classList.remove('leave')},420)}else $('all').hidden=view==='home';clearTimeout(window._cl);clearTimeout(window._cf);b0.remove('closing','fading');const shut=was==='one'&&view==='all';if(shut){b0.add('closing','fading');window._cf=setTimeout(()=>{b0.remove('fading');$('one').hidden=true;load('about:blank')},260);window._cl=setTimeout(()=>b0.remove('closing'),850)}else $('one').hidden=view!=='one';document.body.classList.toggle('full',view==='one');
  $('t-home').removeAttribute('aria-current');$('t-proj').removeAttribute('aria-current');
  $(view==='home'?'t-home':'t-proj').setAttribute('aria-current','page');
  if(view==='all')setTimeout(()=>document.querySelectorAll('.shot iframe:not([src])').forEach((f,j)=>setTimeout(()=>{f.addEventListener('load',()=>setTimeout(()=>f.classList.add('ok'),120));setTimeout(()=>f.classList.add('ok'),2200);f.src=f.dataset.src},j*180)),first?0:1400);
- if(view!=='one'&&!shut)$('live').removeAttribute('src');
+ if(view!=='one'&&!shut)load('about:blank');
  if(view==='home'){document.title='Projects by Andrew';scrollTo(0,0)}
  else if(view==='all'){document.title='Projects · Andrew';scrollTo(0,was==='one'?back:0)}
  else{const[s,n,kind,say,hint]=items[i];
   document.title=n+' · Andrew';$('title').textContent=n;
-  $('live').title=n+', working version';$('live').src=s+'.html?v=12172120';
+  $('live').title=n+', working version';load(s+'.html?v=12172120');
   }
- place();setTimeout(place,1300);first=false};
-$('live').addEventListener('load',()=>{setTimeout(place,400);setTimeout(place,1500)});addEventListener('hashchange',()=>{if(location.hash!==shown){b0.remove('wait','arrive');show()}});
+ place();if(enter)appear();setTimeout(place,1300);first=false};
+$('live').addEventListener('load',()=>{setTimeout(place,400);setTimeout(place,1500)});addEventListener('hashchange',()=>{if(location.hash!==shown){show()}});
 b0.add('wait');show();
-if(view==='home')$('nm').style.animation='none';else sun.setProperty('--k',0);
-void $('sun').offsetWidth;
-requestAnimationFrame(()=>requestAnimationFrame(()=>{b0.remove('wait');if(view!=='home')b0.add('arrive');sun.removeProperty('--k');setTimeout(()=>b0.remove('arrive'),900)}));
+if(view==='home'){$('nm').style.animation='none';void $('sun').offsetWidth;b0.remove('wait')}else appear();
 // back dot: shrinks under a finger or mouse, a touch more on a mouse click, then grows back as it travels. Slide a finger off it to cancel.
 {const b=document.body,el=$('back');let t0=0,x0=0,y0=0,far=false,down=false,end=0;
- const press=(k=.65)=>{clearTimeout(end);t0=performance.now();b.classList.add('press');sun.setProperty('--k',k)};
+ const press=(k=.65)=>{clearTimeout(end);b.classList.remove('arrive');t0=performance.now();b.classList.add('press');sun.setProperty('--k',k)};
  const rest=()=>{down=false;sun.removeProperty('--k');clearTimeout(end);end=setTimeout(()=>b.classList.remove('press'),240)};
  const mouse=e=>e.pointerType==='mouse';
  for(const k of['dragstart','contextmenu'])el.addEventListener(k,e=>{if(k==='dragstart'||b.classList.contains('press')&&down)e.preventDefault()});
