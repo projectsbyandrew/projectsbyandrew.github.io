@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>3 built-in light switches</title>
-<meta name="claude:search" content="One page split into three bands, each with its own light and dark toggle that is already part of the page: a full stop, a first letter and a picture. Tap the blue in any band and only that band changes. Minimal, with one blue dot as the sun. Also known as theme switch, dark mode toggle or interaction design portfolio.">
+<meta name="claude:search" content="One page split into three bands, each with its own light and dark toggle that is already part of the page: a first letter, a full stop and a picture. Tap the blue in any band and only that band changes. Minimal, with one blue dot as the sun. Also known as theme switch, dark mode toggle or interaction design portfolio.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -32,17 +32,6 @@ svg{display:block}
 <header id="bar"><h1 class="sr">3 built-in light switches</h1></header>
 
 <style>
-#stop .col{padding-block:clamp(64px,12vh,130px) clamp(72px,14vh,150px)}
-/* the title sits in a box that ends at the line, so the dot can sink behind it */
-.tb{overflow:hidden;border-bottom:2px solid var(--line);padding:4px 0 26px;transition:border-color .2s}
-.st{position:relative;display:inline-block;width:.2em;height:.2em;border-radius:50%;background:var(--blue);margin-left:.07em}
-.st::after{content:"";position:absolute;inset:-18px}.st:focus-visible{border-radius:50%}
-#stop p{margin-top:24px;color:var(--soft);max-width:60ch;text-wrap:balance}
-</style>
-<section id="stop" class="day"><div class="col"><div class="tb"><h2 class="big">Falling full stop<button class="st" aria-label="Dark mode, the full stop"></button></h2></div>
-<p>Tap the blue to go from light to dark.</p></div></section>
-
-<style>
 #letter .col{padding-block:clamp(72px,12vh,130px) clamp(80px,14vh,150px)}
 .by{margin-top:14px;font-size:15px;color:var(--soft);transition:color .2s}
 #letter .big{margin-bottom:34px}
@@ -56,8 +45,19 @@ svg{display:block}
 <p class="by">Edgar Allan Poe, The Raven</p></div></section>
 
 <style>
+#stop .col{padding-block:clamp(64px,12vh,130px) clamp(72px,14vh,150px)}
+/* the title sits in a box that ends at the line, so the dot can sink behind it */
+.tb{overflow:hidden;border-bottom:2px solid var(--line);padding:4px 0 26px;transition:border-color .2s}
+.st{position:relative;display:inline-block;width:.2em;height:.2em;border-radius:50%;background:var(--blue);margin-left:.07em}
+.st::after{content:"";position:absolute;inset:-18px}.st:focus-visible{border-radius:50%}
+</style>
+<section id="stop" class="day"><div class="col"><div class="tb"><h2 class="big">Falling full stop<button class="st" aria-label="Dark mode, the full stop"></button></h2></div>
+<p class="line">No iron enters the heart as coldly as a well-timed full stop.</p>
+<p class="by">Isaac Babel, Guy de Maupassant</p></div></section>
+
+<style>
 #picture .col{padding-block:clamp(72px,12vh,130px) clamp(80px,14vh,150px)}
-#picture .big{margin-bottom:30px}#picture .line{font-size:clamp(21px,2.9vw,27px);line-height:1.4;letter-spacing:-.01em;text-wrap:balance}
+#picture .big{margin-bottom:30px}#stop .line{margin-top:30px}#stop .line,#picture .line{font-size:clamp(21px,2.9vw,27px);line-height:1.4;letter-spacing:-.01em;text-wrap:balance}
 #picture .pc{position:relative;width:100%;border-radius:22px;overflow:hidden;margin-bottom:26px}
 .sb{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%}#picture .sb:focus-visible{outline-offset:-8px;border-radius:50%}
 #picture svg{width:100%;height:clamp(228px,40vw,293px)}#picture svg *{transition:fill .2s}
