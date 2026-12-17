@@ -91,7 +91,7 @@ html.pv #card,html.pv #tr,html.pv #look,html.pv #hint,html.pv #undo,html.pv #lif
 #sheet{z-index:3;animation:up .34s cubic-bezier(.3,.75,.2,1)}#sheet.out{animation:down .3s cubic-bezier(.5,0,.8,.4) forwards}@keyframes up{from{transform:translateY(calc(100% + 24px))}}@keyframes down{to{transform:translateY(calc(100% + 24px))}}body.sheet #lift{opacity:0!important;pointer-events:none}
 #stage #cx2{background:var(--ink);color:var(--bg)}
 #hint{text-wrap:balance}html.emb #hint{top:108px}
-#by{display:block;width:max-content;margin:6px auto -10px;padding:10px 14px;font-size:14px;color:var(--mute);text-decoration:none}html.emb #by{display:none}
+#by{display:block;width:max-content;margin:6px auto -10px;padding:10px 14px;font-size:14px;color:var(--mute);text-decoration:none}
 @media(max-width:360px){#hint{font-size:14px;padding:10px 14px}}
 html,body{overscroll-behavior:none}@supports(height:100dvh){body{height:100dvh}}
 </style></head><body>
@@ -107,7 +107,7 @@ html,body{overscroll-behavior:none}@supports(height:100dvh){body{height:100dvh}}
 <div id="row1"><div class="seg" role="tablist"><button role="tab" data-tab="0">Ready-made</button><button role="tab" data-tab="1">Mix your own</button></div><button id="cmp" aria-label="Compare two schemes" title="Compare"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.500"/><path d="M12 2v20"/><path d="M5.500 4.200h6.500v15.600H5.500A2.300 2.300 0 0 1 3.200 17.500v-11A2.300 2.300 0 0 1 5.500 4.200z" fill="currentColor" stroke="none"/></svg></button><button id="cx" class="cx" aria-label="Close compare" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button id="copy" aria-label="Your colours, and share" title="Your colours"><svg viewBox="0 0 24 24"><path d="M12 15V3.500M7.500 7.500L12 3l4.500 4.500M6 11H5v10h14V11h-1"/></svg></button></div>
 <div id="pane"><div class="lay" id="la"><div class="strip" id="schemes"></div></div><div class="lay" id="lb"><div class="strip" id="parts"></div><p id="cname" aria-live="polite"></p><div class="pal" id="paints" data-paints="a"></div></div></div>
 <div id="foot"><button class="keep" id="k0" hidden>Keep left</button><button class="keep" id="k1" hidden>Keep right</button></div></div>
-<dialog id="cpy" aria-labelledby="ch"><button id="cpyok" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="ch">Your colours</h2><p class="note" id="cp"></p><div id="shot"></div><ul id="mk"></ul><button class="go" id="link">Share</button><textarea id="ctext" readonly aria-label="Link to your colours" hidden></textarea><a id="by" href="https://projectsbyandrew.github.io/">Made by Andrew</a></dialog>
+<dialog id="cpy" aria-labelledby="ch"><button id="cpyok" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="ch">Your colours</h2><p class="note" id="cp"></p><div id="shot"></div><ul id="mk"></ul><button class="go" id="link">Share</button><textarea id="ctext" readonly aria-label="Link to your colours" hidden></textarea><a id="by" target="_top" href="https://projectsbyandrew.github.io/">Made by Andrew</a></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 if(location.hash==='#preview')document.documentElement.classList.add('pv');else if(window.top!==window.self)document.documentElement.classList.add('emb');
@@ -204,9 +204,11 @@ const takePick=q=>{if(q.cols.join()!=S.cols.join())hist.push([...S.cols]);S.cols
 const phone=!!navigator.share&&matchMedia('(pointer:coarse)').matches,hex=n=>'#'+D.paint[n].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
 const pickUrl=()=>HOME+'#'+pickHash(),pickText=()=>`My pick for the laundry: ${nm(S)}`;
 const shut=()=>{const d=$('cpy');if(!d.open||d.classList.contains('bye'))return;if(still.matches){d.close();return}d.classList.add('bye');setTimeout(()=>{d.classList.remove('bye');d.close()},230)};
+// inside the main site, its blue dot steps aside while the colours box is open
+const boxed=on=>{try{if(top!==self)top.document.body.classList.toggle('boxed',on)}catch(q){}};boxed(false);$('cpy').addEventListener('close',()=>boxed(false));
 const share=async()=>{const name=nm(S),cols=[...S.cols],by=new Map;ORD.forEach(p=>by.set(cols[p],[...(by.get(cols[p])||[]),LAB[p].toLowerCase()]));
 $('cp').textContent=name;$('mk').innerHTML=[...by].map(([n,ps])=>{const t=ps.join(', ');return`<li><button data-hex="1" aria-expanded="false"><i style="background:${rgb(n)}"></i><span><b>${n}</b><small>${t[0].toUpperCase()+t.slice(1)}</small></span><em>${hex(n)}</em></button></li>`}).join('');
-$('cpy').classList.toggle('long',by.size>5);$('link').textContent=phone?'Share':'Copy link';$('ctext').hidden=true;$('ctext').value=pickText()+'\n'+pickUrl();$('shot').innerHTML='';$('cpy').showModal();$('cpy').scrollTop=0;requestAnimationFrame(()=>$('cpy').scrollTop=0);
+$('cpy').classList.toggle('long',by.size>5);$('link').textContent=phone?'Share':'Copy link';$('ctext').hidden=true;$('ctext').value=pickText()+'\n'+pickUrl();$('shot').innerHTML='';$('cpy').showModal();boxed(true);$('cpy').scrollTop=0;requestAnimationFrame(()=>$('cpy').scrollTop=0);
 for(let i=0;i<25&&!api.ready();i++)await new Promise(r=>setTimeout(r,200));await new Promise(r=>setTimeout(r,still.matches?60:430));if(!$('cpy').open||cols.join()!=S.cols.join())return;
 const im=new Image;im.alt=`The laundry in ${name}`;im.src=api.snap(1080,640).toDataURL('image/jpeg',.9);const y=$('cpy').scrollTop;$('shot').replaceChildren(im);$('cpy').scrollTop=y};
 const copyLink=()=>{const ok=()=>{$('link').textContent='Link copied';setTimeout(()=>{if($('link').textContent=='Link copied')$('link').textContent='Copy link'},2500)},no=()=>{$('link').textContent='Copy link';$('ctext').hidden=false;$('ctext').select();$('cpy').scrollTop=9999};try{navigator.clipboard.writeText($('ctext').value).then(ok,no)}catch(q){no()}};
