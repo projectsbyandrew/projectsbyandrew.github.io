@@ -46,9 +46,6 @@ iframe{border:0;display:block;background:var(--paper)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #back{position:fixed;left:12px;top:12px;z-index:8;width:48px;height:48px;border-radius:24px}
 #back-old span{position:absolute;right:46px;top:9px;background:#fff;color:var(--ink);font-size:15px;font-weight:500;padding:5px 12px;border-radius:15px;box-shadow:0 4px 14px rgba(0,0,0,.12);opacity:0;transform:translateX(6px);transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap}
-.quick #sun{transition-duration:.45s;transition-timing-function:cubic-bezier(.3,1.4,.5,1)}
-.full.hov #sun{width:calc(var(--d) * 1.3);height:calc(var(--d) * 1.3)}
-.hd #sun{width:calc(var(--d) * 1.3);height:calc(var(--d) * 1.3)}
 #homedot{position:absolute;z-index:3;width:44px;height:44px;border-radius:22px;transform:translate(-50%,-50%)}
 header{position:relative}
 /* keep the circle clipped to the page: if it spills out, phones lay the page out 1200px wide */
@@ -77,11 +74,22 @@ nav a{color:rgba(22,22,24,.42)}
 nav a{transition:color .6s ease}
 /* the circle is cut out of a full-size blue sheet, so it is redrawn with a clean edge on every frame */
 #sun{left:0;top:0;width:100%;height:100%;border-radius:0;transform:none;clip-path:circle(calc(var(--d,0px) * var(--k,1) / 2) at var(--x,50vw) var(--y,50vh));transition:clip-path 1.3s cubic-bezier(.6,0,.12,1)}
-.full.hov #sun,.hd #sun{width:100%;height:100%;--k:1.3}
 .full.mid #back{display:block!important;left:calc(var(--bx) - 24px);top:calc(var(--by) - 24px)}.full.mid #sun{visibility:visible!important}.full.mid.boxed #sun{visibility:hidden!important}.full.mid.boxed #back{display:none!important}
 /* on touch screens, a clear sheet over Orbit that catches the finger */
 #pad{position:fixed;inset:0;z-index:1;display:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 @media (any-pointer:coarse){.full.ring #pad{display:block}}
+
+/* blue dot: no tap flash on phones, and the back dot presses under a finger or mouse */
+a{-webkit-tap-highlight-color:transparent}
+#back{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+.quick #sun{transition-duration:.45s;transition-timing-function:cubic-bezier(.3,1.4,.5,1)}
+.hd #sun{--k:1.3}
+.press #sun{transition-duration:.16s;transition-timing-function:cubic-bezier(.2,.6,.3,1)}
+/* leaving a project: the dot sets off at once and the project fades out under it */
+.closing #sun{transition-duration:.8s;transition-timing-function:cubic-bezier(.3,.2,.1,1)}
+.closing.fading #stage{z-index:7}
+.fading #one{animation:shut .26s ease-out both;pointer-events:none}
+@keyframes shut{to{opacity:0;transform:scale(.985)}}
 </style></head><body>
 <div id="stage" aria-hidden="true"><div id="sun"></div></div>
 <header><h1 id="nm">Andrew<i id="bl" aria-hidden="true" style="display:inline-block;width:0;height:0"></i></h1><nav aria-label="Pages"><a href="#home" id="t-home">Home</a><a href="#projects" id="t-proj">Projects</a></nav><a id="homedot" href="#home" aria-label="Home" hidden></a></header>
@@ -111,17 +119,18 @@ const place=()=>{
  sun.setProperty('--x',x+'px');sun.setProperty('--y',y+'px');sun.setProperty('--d',d+'px');sun.setProperty('--s',d/1200);
  const hd=$('homedot');hd.hidden=view!=='all';if(view==='all'){const hr=document.querySelector('header').getBoundingClientRect();hd.style.left=(x-hr.left-scrollX)+'px';hd.style.top=(y-hr.top-scrollY)+'px'}};
 addEventListener('resize',place);
-let back=0,first=true;
-const show=()=>{
+let back=0,first=true;const b0=document.body.classList;
+let shown;
+const show=()=>{shown=location.hash;
  const h=location.hash.slice(1),i=items.findIndex(x=>x[0]===h);
  const next=i>=0?'one':h==='projects'?'all':'home';
  if(view==='all'&&next==='one')back=scrollY;
  const was=view;view=next;document.body.classList.toggle('mid',i>=0&&items[i][0]==='laundry');document.body.classList.remove('idle');clearTimeout(window._idle);if(i>=0)window._idle=setTimeout(()=>document.body.classList.add('idle'),2500);
- clearTimeout(window._lv);document.body.classList.remove('leave');$('all').removeAttribute('style');if(was==='all'&&view==='home'){const A=$('all'),o=A.getBoundingClientRect();Object.assign(A.style,{position:'fixed',top:(o.top+scrollY)+'px',left:o.left+'px',width:o.width+'px',margin:0});document.body.classList.add('leave');window._lv=setTimeout(()=>{A.hidden=true;A.removeAttribute('style');document.body.classList.remove('leave')},420)}else $('all').hidden=view==='home';$('one').hidden=view!=='one';document.body.classList.toggle('full',view==='one');
+ clearTimeout(window._lv);document.body.classList.remove('leave');$('all').removeAttribute('style');if(was==='all'&&view==='home'){const A=$('all'),o=A.getBoundingClientRect();Object.assign(A.style,{position:'fixed',top:(o.top+scrollY)+'px',left:o.left+'px',width:o.width+'px',margin:0});document.body.classList.add('leave');window._lv=setTimeout(()=>{A.hidden=true;A.removeAttribute('style');document.body.classList.remove('leave')},420)}else $('all').hidden=view==='home';clearTimeout(window._cl);clearTimeout(window._cf);b0.remove('closing','fading');const shut=was==='one'&&view==='all';if(shut){b0.add('closing','fading');window._cf=setTimeout(()=>{b0.remove('fading');$('one').hidden=true;$('live').removeAttribute('src')},260);window._cl=setTimeout(()=>b0.remove('closing'),850)}else $('one').hidden=view!=='one';document.body.classList.toggle('full',view==='one');
  $('t-home').removeAttribute('aria-current');$('t-proj').removeAttribute('aria-current');
  $(view==='home'?'t-home':'t-proj').setAttribute('aria-current','page');
  if(view==='all')setTimeout(()=>document.querySelectorAll('.shot iframe:not([src])').forEach((f,j)=>setTimeout(()=>{f.addEventListener('load',()=>setTimeout(()=>f.classList.add('ok'),120));setTimeout(()=>f.classList.add('ok'),2200);f.src=f.dataset.src},j*180)),first?0:1400);
- if(view!=='one')$('live').removeAttribute('src');
+ if(view!=='one'&&!shut)$('live').removeAttribute('src');
  if(view==='home'){document.title='Projects by Andrew';scrollTo(0,0)}
  else if(view==='all'){document.title='Projects · Andrew';scrollTo(0,was==='one'?back:0)}
  else{const[s,n,kind,say,hint]=items[i];
@@ -129,11 +138,33 @@ const show=()=>{
   $('live').title=n+', working version';$('live').src=s+'.html?v=12172120';
   }
  place();setTimeout(place,1300);first=false};
-$('live').addEventListener('load',()=>{setTimeout(place,400);setTimeout(place,1500)});addEventListener('hashchange',show);show();
-{const b=document.body,q=on=>{b.classList.add('quick');clearTimeout(b._q)};
- const hov=(el,c)=>{const on=()=>{q();b.classList.add(c)},off=()=>{b.classList.remove(c);b._q=setTimeout(()=>b.classList.remove('quick'),500)};
-  el.addEventListener('pointerenter',on);el.addEventListener('pointerleave',off);el.addEventListener('focus',on);el.addEventListener('blur',off);el.addEventListener('click',()=>{b.classList.remove(c,'quick')})};
- hov($('back'),'hov');hov($('homedot'),'hd')}
+$('live').addEventListener('load',()=>{setTimeout(place,400);setTimeout(place,1500)});addEventListener('hashchange',()=>{if(location.hash!==shown)show()});show();
+// back dot: shrinks under a finger or mouse, a touch more on a mouse click, then grows back as it travels. Slide a finger off it to cancel.
+{const b=document.body,el=$('back');let t0=0,x0=0,y0=0,far=false,down=false,end=0;
+ const press=(k=.65)=>{clearTimeout(end);t0=performance.now();b.classList.add('press');sun.setProperty('--k',k)};
+ const rest=()=>{down=false;sun.removeProperty('--k');clearTimeout(end);end=setTimeout(()=>b.classList.remove('press'),240)};
+ const mouse=e=>e.pointerType==='mouse';
+ for(const k of['dragstart','contextmenu'])el.addEventListener(k,e=>{if(k==='dragstart'||b.classList.contains('press')&&down)e.preventDefault()});
+ el.addEventListener('pointerenter',e=>{if(mouse(e))press()});
+ el.addEventListener('pointerleave',e=>{if(mouse(e))rest()});
+ el.addEventListener('focus',()=>{if(el.matches(':focus-visible'))press()});
+ el.addEventListener('blur',rest);
+ el.addEventListener('pointerdown',e=>{if(mouse(e)){if(!e.button)press(.5);return}down=true;far=false;x0=e.clientX;y0=e.clientY;press()});
+ el.addEventListener('pointermove',e=>{if(down&&Math.hypot(e.clientX-x0,e.clientY-y0)>30){far=true;rest()}});
+ el.addEventListener('pointerup',()=>{if(far)rest();down=false});
+ el.addEventListener('pointercancel',rest);
+ el.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();
+  if(far){far=false;return}
+  const go=()=>{location.hash='projects';show();clearTimeout(end);b.classList.remove('press');sun.removeProperty('--k')};
+  setTimeout(go,Math.max(0,110-(performance.now()-t0)))})}
+// dot beside the name: grows a little under a mouse, and stays still on phones
+{const b=document.body,el=$('homedot');let end=0;
+ const on=()=>{clearTimeout(end);b.classList.add('quick','hd')},off=()=>{b.classList.remove('hd');clearTimeout(end);end=setTimeout(()=>b.classList.remove('quick'),500)};
+ el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')on()});
+ el.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')off()});
+ el.addEventListener('focus',()=>{if(el.matches(':focus-visible'))on()});
+ el.addEventListener('blur',off);
+ el.addEventListener('click',()=>{clearTimeout(end);b.classList.remove('hd','quick')})}
 // Orbit: catch fingers here and pass them on. iPhone can drop touches inside an embedded page.
 {const pad=document.createElement('div');pad.id='pad';pad.setAttribute('aria-hidden','true');$('back').before(pad); // under the back dot, so the dot can still be tapped
  const on=()=>document.body.classList.toggle('ring',location.hash==='#orbit');addEventListener('hashchange',on);on();
