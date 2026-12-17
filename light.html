@@ -14,7 +14,7 @@ body{margin:0;background:#111;font:18px/1.6 -apple-system,BlinkMacSystemFont,"SF
 section{background:var(--bg);color:var(--ink);border-top:1px solid var(--line);transition:background .2s,color .2s,border-color .2s;position:relative;overflow:hidden}
 section:first-child{border:0}
 p{margin:0}
-.big{margin:0;font-size:clamp(34px,6.2vw,62px);line-height:1.05;font-weight:500;letter-spacing:-.045em}
+.big{margin:0;font-size:var(--t,clamp(26px,6.2vw,54px));line-height:1.05;font-weight:500;letter-spacing:-.045em}
 .col{max-width:768px;margin:auto;padding:0 24px}
 button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 button:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:8px}
@@ -45,6 +45,7 @@ svg{display:block}
 <p class="by">Edgar Allan Poe, The Raven</p></div></section>
 
 <style>
+#stop .big{white-space:nowrap}
 #stop .col{padding-block:clamp(64px,12vh,130px) clamp(72px,14vh,150px)}
 /* the title sits in a box that ends at the line, so the dot can sink behind it */
 .tb{overflow:hidden;border-bottom:2px solid var(--line);padding:4px 0 26px;transition:border-color .2s}
@@ -82,9 +83,9 @@ function slider(id,b,set,ms){
   put(0);return()=>put(v);
 }
 
-/* full stop: falls, then settles a third of the way into the line */
+/* full stop: falls, then settles a third of the way into the line. All three titles are sized so that it lands halfway along it, on any screen and in any font */
 const st=$('.st'),tb=$('.tb');let drop=0;
-const size=()=>{const t=st.style.transform;st.style.transform='none';const r=st.getBoundingClientRect();drop=tb.getBoundingClientRect().bottom-2-r.bottom+r.height*.36;st.style.transform=t};
+const size=()=>{const t=st.style.transform;st.style.transform='none';const L=tb.getBoundingClientRect();if(L.width)for(let i=0;i<3;i++){const q=st.getBoundingClientRect(),z=parseFloat(getComputedStyle(st.parentNode).fontSize);document.documentElement.style.setProperty('--t',z*L.width/2/(q.left+q.width/2-L.left)+'px')}const r=st.getBoundingClientRect();drop=tb.getBoundingClientRect().bottom-2-r.bottom+r.height*.36;st.style.transform=t};
 size();
 const again=slider('stop',st,n=>{st.style.transform=`translateY(${n*drop}px)`},320);
 addEventListener('resize',()=>{size();again()});
