@@ -15,6 +15,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offse
 #sun{position:absolute;box-shadow:0 0 0 0 #fff;border-radius:50%;background:var(--blue);left:0;top:0;width:var(--d);height:var(--d);transform:translate(calc(var(--x) - 50%),calc(var(--y) - 50%));transition:width 1.3s cubic-bezier(.6,0,.12,1),height 1.3s cubic-bezier(.6,0,.12,1),transform 1.3s cubic-bezier(.6,0,.12,1)}
 header,#all,#one{position:relative;z-index:1}
 header,main,#one{max-width:1260px;margin:auto;padding-inline:clamp(20px,6vw,72px)}
+/* placed from the full window width, so the scroll bar on Projects does not nudge the name */
+header,main{margin-left:max(0px,calc((100vw - 1260px) / 2))}
 header{padding-block:clamp(40px,10svh,120px) clamp(28px,5vw,48px)}
 header h1{display:inline-block;margin:0;font-size:clamp(64px,13vw,168px);line-height:1;letter-spacing:-.05em;font-weight:500;animation:up 1s .2s cubic-bezier(.2,.7,.2,1) both}
 nav{display:flex;gap:28px;margin-top:22px}
