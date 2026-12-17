@@ -37,6 +37,7 @@ iframe{border:0;display:block;background:var(--paper)}
 @keyframes land{from{opacity:0;transform:translateY(24px)}}
 .shot{position:relative;overflow:hidden;border-radius:14px;flex:1;min-height:0;background:var(--paper)}
 .shot iframe{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+.shot::after{content:"";position:absolute;inset:0;z-index:1}
 .name{display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:0 9px;min-height:40px;padding:8px;line-height:1.4;font-size:15px;white-space:nowrap}
 .name>*{flex:none}.name b{font-weight:600}.name span{color:var(--soft)}
 @media(hover:hover){.card:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(22,22,24,.09)}}
@@ -87,12 +88,17 @@ a{-webkit-tap-highlight-color:transparent}
 .press #sun{transition-duration:.16s;transition-timing-function:cubic-bezier(.2,.6,.3,1)}
 /* the dot appears in place: just after the name on first opening, and just after a project opens */
 .wait #sun{transition:none}
-.arrive #sun{transition:clip-path .45s cubic-bezier(.2,.7,.2,1) .3s}
-/* leaving a project: the dot sets off at once and the project fades out under it */
-.closing #sun{transition-duration:.8s;transition-timing-function:cubic-bezier(.3,.2,.1,1)}
-.closing.fading #stage{z-index:7}
-.fading #one{animation:shut .26s ease-out both;pointer-events:none}
-@keyframes shut{to{opacity:0;transform:scale(.985)}}
+.arrive #sun{transition:clip-path .45s cubic-bezier(.2,.7,.2,1) var(--ad,.3s)}
+/* opening or refreshing any page is still */
+body:not(.leave) #all.now,#one.now{animation:none}
+/* leaving a project: the dot eases part of the way back, then fades with the page, and Projects appears */
+.fading #one{animation:fadeout .22s 70ms ease both;pointer-events:none}
+/* opening a project: the full stop beside the name fades with the rest of Projects */
+.stay{position:absolute;border-radius:50%;background:var(--blue);transform:translate(-50%,-50%);pointer-events:none}
+.ghost{position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;background:var(--blue);animation:letgo .2s cubic-bezier(.2,.6,.3,1) both}
+@keyframes letgo{from{transform:scale(var(--s))}to{transform:scale(.85)}}
+
+
 </style></head><body>
 <div id="stage" aria-hidden="true"><div id="sun"></div></div>
 <header><h1 id="nm">Andrew<i id="bl" aria-hidden="true" style="display:inline-block;width:0;height:0"></i></h1><nav aria-label="Pages"><a href="#home" id="t-home">Home</a><a href="#projects" id="t-proj">Projects</a></nav><a id="homedot" href="#home" aria-label="Home" hidden></a></header>
@@ -127,18 +133,19 @@ let back=0,first=true;const b0=document.body.classList;
 // swap the project in place, so the browser's back button needs one click
 let loaded='about:blank';
 const load=u=>{if(u!==loaded){loaded=u;$('live').contentWindow.location.replace(u==='about:blank'?u:new URL(u,document.baseURI).href)}};
+let rise=[];
 let shown,turn=0;
 const appear=()=>{const me=++turn;b0.add('wait');sun.setProperty('--k',0);void $('sun').offsetWidth;
  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(me!==turn)return;b0.remove('wait');b0.add('arrive');sun.removeProperty('--k');setTimeout(()=>{if(me===turn)b0.remove('arrive')},900)}))};
 const show=()=>{shown=location.hash;
  const h=location.hash.slice(1),i=items.findIndex(x=>x[0]===h);
  const next=i>=0?'one':h==='projects'?'all':'home';
- if(view==='all'&&next==='one')back=scrollY;
- const was=view;view=next;if(!first){turn++;b0.remove('wait','arrive');sun.removeProperty('--k')}const enter=!first&&next==='one'&&was!=='one';if(enter)b0.add('wait');document.body.classList.toggle('mid',i>=0&&items[i][0]==='laundry');document.body.classList.remove('idle');clearTimeout(window._idle);if(i>=0)window._idle=setTimeout(()=>document.body.classList.add('idle'),2500);
- clearTimeout(window._lv);document.body.classList.remove('leave');$('all').removeAttribute('style');if(was==='all'&&view==='home'){const A=$('all'),o=A.getBoundingClientRect();Object.assign(A.style,{position:'fixed',top:(o.top+scrollY)+'px',left:o.left+'px',width:o.width+'px',margin:0});document.body.classList.add('leave');window._lv=setTimeout(()=>{A.hidden=true;A.removeAttribute('style');document.body.classList.remove('leave')},420)}else $('all').hidden=view==='home';clearTimeout(window._cl);clearTimeout(window._cf);b0.remove('closing','fading');const shut=was==='one'&&view==='all';if(shut){b0.add('closing','fading');window._cf=setTimeout(()=>{b0.remove('fading');$('one').hidden=true;load('about:blank')},260);window._cl=setTimeout(()=>b0.remove('closing'),850)}else $('one').hidden=view!=='one';document.body.classList.toggle('full',view==='one');
+ if(view==='all'&&next==='one')back=scrollY;const oldScroll=scrollY;
+ const was=view;view=next;const size=was==='one'?parseFloat(getComputedStyle($('sun')).clipPath.slice(7))*2||16:16;rise.forEach(a=>a.cancel());rise=[];document.querySelector('.stay')?.remove();document.querySelector('.ghost')?.remove();sun.removeProperty('--ad');if(!first){if(next==='all'&&was==='home')$('all').classList.remove('now');if(next==='one'&&was!=='one')$('one').classList.remove('now')}if(!first){turn++;b0.remove('wait','arrive');sun.removeProperty('--k')}const enter=!first&&next==='one'&&was!=='one';if(enter)b0.add('wait');document.body.classList.toggle('mid',i>=0&&items[i][0]==='laundry');document.body.classList.remove('idle');clearTimeout(window._idle);if(i>=0)window._idle=setTimeout(()=>document.body.classList.add('idle'),2500);
+ clearTimeout(window._lv);document.body.classList.remove('leave');$('all').removeAttribute('style');if(was==='all'&&view==='home'){const A=$('all'),o=A.getBoundingClientRect();Object.assign(A.style,{position:'fixed',top:(o.top+scrollY)+'px',left:o.left+'px',width:o.width+'px',margin:0});document.body.classList.add('leave');window._lv=setTimeout(()=>{A.hidden=true;A.removeAttribute('style');document.body.classList.remove('leave')},420)}else $('all').hidden=view==='home';clearTimeout(window._cf);b0.remove('fading');const shut=was==='one'&&view==='all';if(shut){b0.add('fading');b0.add('wait');window._cf=setTimeout(()=>{b0.remove('fading');$('one').hidden=true;load('about:blank')},300);}else $('one').hidden=view!=='one';document.body.classList.toggle('full',view==='one');
  $('t-home').removeAttribute('aria-current');$('t-proj').removeAttribute('aria-current');
  $(view==='home'?'t-home':'t-proj').setAttribute('aria-current','page');
- if(view==='all')setTimeout(()=>document.querySelectorAll('.shot iframe:not([src])').forEach((f,j)=>setTimeout(()=>{f.addEventListener('load',()=>setTimeout(()=>f.classList.add('ok'),120));setTimeout(()=>f.classList.add('ok'),2200);f.src=f.dataset.src},j*180)),first?0:1400);
+ if(view==='all')setTimeout(()=>document.querySelectorAll('.shot iframe:not([src])').forEach((f,j)=>setTimeout(()=>{f.addEventListener('load',()=>{try{const c=f.contentDocument.createElement('style');c.textContent='*{touch-action:auto!important}html,body{overscroll-behavior:auto!important}';f.contentDocument.head.append(c)}catch(e){}setTimeout(()=>f.classList.add('ok'),120)});setTimeout(()=>f.classList.add('ok'),2200);f.src=f.dataset.src},j*180)),first?0:1400);
  if(view!=='one'&&!shut)load('about:blank');
  if(view==='home'){document.title='Projects by Andrew';scrollTo(0,0)}
  else if(view==='all'){document.title='Projects · Andrew';scrollTo(0,was==='one'?back:0)}
@@ -146,27 +153,34 @@ const show=()=>{shown=location.hash;
   document.title=n+' · Andrew';$('title').textContent=n;
   $('live').title=n+', working version';load(s+'.html?v=12172350');
   }
- place();if(enter)appear();setTimeout(place,1300);first=false};
+ const old=['--x','--y','--d'].map(p=>[p,sun.getPropertyValue(p)]);
+ if(enter&&was==='all'){const g=document.createElement('i'),h=$('homedot').style;g.className='stay';g.style.cssText=`left:${h.left};top:${h.top};width:${old[2][1]};height:${old[2][1]}`;document.querySelector('header').append(g);setTimeout(()=>g.remove(),700)}
+ place();if(enter)appear();
+ if(shut){const g=document.createElement('i');g.className='ghost';g.style.cssText=`left:${old[0][1]};top:${parseFloat(old[1][1])-oldScroll}px;--s:${size/16}`;$('one').append(g);
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)rise=[document.querySelector('header'),$('all'),$('stage')].map(e=>e.animate([{opacity:0},{opacity:1}],{duration:300,delay:220,easing:'ease',fill:'backwards'}));
+  void $('sun').offsetWidth;b0.remove('wait')}
+ setTimeout(place,1300);first=false};
 $('live').addEventListener('load',()=>{setTimeout(place,400);setTimeout(place,1500)});addEventListener('hashchange',()=>{if(location.hash!==shown){show()}});
 b0.add('wait');show();
-if(view==='home'){$('nm').style.animation='none';void $('sun').offsetWidth;b0.remove('wait')}else appear();
-// back dot: shrinks under a finger or mouse, a touch more on a mouse click, then grows back as it travels. Slide a finger off it to cancel.
+for(const id of['all','one'])$(id).classList.add('now');
+$('nm').style.animation='none';void $('sun').offsetWidth;b0.remove('wait');
+// back dot: shrinks under a finger or mouse, a touch more on a mouse click, then fades with the page. Slide a finger off it to cancel.
 {const b=document.body,el=$('back');let t0=0,x0=0,y0=0,far=false,down=false,end=0;
  const press=(k=.65)=>{clearTimeout(end);b.classList.remove('arrive');t0=performance.now();b.classList.add('press');sun.setProperty('--k',k)};
- const rest=()=>{down=false;sun.removeProperty('--k');clearTimeout(end);end=setTimeout(()=>b.classList.remove('press'),240)};
+ const rest=()=>{down=false;if(!b.classList.contains('press'))return;sun.removeProperty('--k');clearTimeout(end);end=setTimeout(()=>b.classList.remove('press'),240)};
  const mouse=e=>e.pointerType==='mouse';
  for(const k of['dragstart','contextmenu'])el.addEventListener(k,e=>{if(k==='dragstart'||b.classList.contains('press')&&down)e.preventDefault()});
  el.addEventListener('pointerenter',e=>{if(mouse(e))press()});
  el.addEventListener('pointerleave',e=>{if(mouse(e))rest()});
  el.addEventListener('focus',()=>{if(el.matches(':focus-visible'))press()});
  el.addEventListener('blur',rest);
- el.addEventListener('pointerdown',e=>{if(mouse(e)){if(!e.button)press(.5);return}down=true;far=false;x0=e.clientX;y0=e.clientY;press()});
+ el.addEventListener('pointerdown',e=>{if(mouse(e)){if(!e.button)press(.58);return}down=true;far=false;x0=e.clientX;y0=e.clientY;press()});
  el.addEventListener('pointermove',e=>{if(down&&Math.hypot(e.clientX-x0,e.clientY-y0)>30){far=true;rest()}});
  el.addEventListener('pointerup',()=>{if(far)rest();down=false});
  el.addEventListener('pointercancel',rest);
  el.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();
   if(far){far=false;return}
-  const go=()=>{location.hash='projects';show();clearTimeout(end);b.classList.remove('press');sun.removeProperty('--k')};
+  const go=()=>{clearTimeout(end);b.classList.remove('press');location.hash='projects';show()};
   setTimeout(go,Math.max(0,110-(performance.now()-t0)))})}
 // dot beside the name: grows a little under a mouse, and stays still on phones
 {const b=document.body,el=$('homedot');let end=0;
