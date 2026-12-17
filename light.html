@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Built-in light switches</title>
+<title>3 built-in light switches</title>
 <meta name="claude:search" content="One page split into three bands, each with its own light and dark toggle that is already part of the page: a full stop, a first letter and a picture. Tap the blue in any band and only that band changes. Minimal, with one blue dot as the sun. Also known as theme switch, dark mode toggle or interaction design portfolio.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -21,15 +21,15 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-rad
 svg{display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* a strip that stays at the top: the page name, and room for the back dot inside the main site */
-body{padding-top:72px}
-#bar{position:fixed;left:0;right:0;top:0;height:72px;z-index:5;margin:0;display:flex;align-items:center;padding-left:24px;background:#F7F5F6;color:#161618;border-bottom:1px solid #CFCCCE;font-size:16px;font-weight:600}
-.in #bar{padding-left:60px}
+.in body{padding-top:72px}
+#bar{display:none}
+.in #bar{display:block;position:fixed;left:0;right:0;top:0;height:72px;z-index:5;background:#F7F5F6;border-bottom:1px solid #CFCCCE}
 /* the tile on the Projects page: only the first letter, playing by itself */
 .pv body{overflow:hidden;padding:0;background:#F7F5F6}.pv #letter p:not(.by){font-size:40px;line-height:1.4}.pv .by{font-size:22px}.pv #stop,.pv #picture,.pv #bar,.pv #letter .big{display:none}
 .pv #letter{min-height:100vh;border:0;display:flex;align-items:center}.pv #letter .col{padding-block:0}
 </style><script>{const h=document.documentElement.classList;if(location.hash==='#preview')h.add('pv');else if(parent!==self&&new URLSearchParams(location.search).has('v'))h.add('in')}</script></head><body>
 
-<h1 id="bar">Built-in light switches</h1>
+<header id="bar"><h1 class="sr">3 built-in light switches</h1></header>
 
 <style>
 #stop .col{padding-block:clamp(64px,12vh,130px) clamp(72px,14vh,150px)}
