@@ -47,7 +47,7 @@ svg{display:block}
 .by{margin-top:14px;font-size:15px;color:var(--soft);transition:color .2s}
 #letter .big{margin-bottom:34px}
 #letter p:not(.by){font-size:clamp(21px,2.9vw,27px);line-height:1.55;letter-spacing:-.01em}
-.le{display:inline-block;width:3.5em;height:3.5em;vertical-align:baseline;margin:0 .12em -.04em -.04em}
+.le{display:inline-block;width:3.5em;height:3.5em;vertical-align:baseline;margin:0 -.3em -.035em -.04em}
 .le svg{width:100%;height:100%}.le .ho{fill:var(--bg);transition:fill .2s}
 .le:focus-visible{border-radius:50%}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -90,26 +90,25 @@ const again=slider('stop',st,n=>{st.style.transform=`translateY(${n*drop}px)`},3
 addEventListener('resize',()=>{size();again()});
 document.fonts?.ready.then(()=>{size();again()});
 
-/* three settings: day, blue hour, night, then back through blue hour. draw() gets 0 to 2 */
+/* three settings in a loop: day, blue hour, night, then straight back to day. draw() gets the step (0, 1 or 2) and how far through it */
 function three(id,b,name,ms,draw){
   const sec=$('#'+id),tw=tween(),T=['day','blue','night'],N=['day','blue hour','night'];let goal=0,at=0;
-  const fold=n=>{const w=n%4;return w>2?4-w:w};
-  const put=n=>{at=n;const v=fold(n);draw(v);sec.className=T[Math.round(v)]};
-  const say=()=>b.setAttribute('aria-label',`Theme, ${name}: ${N[fold(goal)]}`);
+  const put=n=>{at=n;const i=Math.floor(n)%3,f=n%1;draw(i,f);sec.className=T[(i+Math.round(f))%3]};
+  const say=()=>b.setAttribute('aria-label',`Theme, ${name}: ${N[goal%3]}`);
   b.addEventListener('click',()=>{goal++;say();const a=at,z=goal;tw.run(ms,f=>put(a+(z-a)*ease(f)))});
   put(0);say();
 }
-const between=(P,v)=>{const i=Math.min(1,Math.floor(v));return P[i].map((a,j)=>a+(P[i+1][j]-a)*(v-i))};
+const between=(P,i,f)=>P[i][0].map((a,j)=>a+(P[i][1][j]-a)*f);
 
-/* first letter: full sun, crescent, ring */
+/* first letter: full sun, crescent, ring, then the ring fills in again */
 const ho=$('.ho');
-three('letter',$('.le'),'the first letter',500,v=>{const [x,y,q]=between([[142,16,42],[71,39,42],[50,50,37.5]],v);ho.setAttribute('cx',x);ho.setAttribute('cy',y);ho.setAttribute('r',q)});
+three('letter',$('.le'),'the first letter',500,(i,f)=>{const [x,y,q]=between([[[142,16,42],[71,39,42]],[[71,39,42],[50,50,37.5]],[[50,50,37.5],[50,50,0]]],i,f);ho.setAttribute('cx',x);ho.setAttribute('cy',y);ho.setAttribute('r',q)});
 
-/* picture: high, resting on the hills, then only a sliver left */
+/* picture: high, resting on the hills, only a sliver left, then straight back up */
 const sun=$('[data-s]'),pc=$('.pc svg'),sb=$('.sb');let sy=72;
 // keep the tap area on the sun, however the picture is cropped
 const aim=()=>{const w=pc.clientWidth,h=pc.clientHeight,k=Math.max(w/720,h/293);sb.style.left=(w-720*k)/2+450*k+'px';sb.style.top=h-(293-sy)*k+'px'};
-three('picture',sb,'the sun in the picture',500,v=>{sy=between([[72],[193],[220]],v)[0];sun.setAttribute('cy',sy);aim()});
+three('picture',sb,'the sun in the picture',500,(i,f)=>{sy=between([[[72],[193]],[[193],[220]],[[220],[72]]],i,f)[0];sun.setAttribute('cy',sy);aim()});
 new ResizeObserver(aim).observe(pc);
 
 if(location.hash==='#preview'&&!calm){let vis=true;new IntersectionObserver(e=>{vis=e[e.length-1].isIntersecting}).observe(document.documentElement);setInterval(()=>{vis&&$('.le').click()},2000)}
