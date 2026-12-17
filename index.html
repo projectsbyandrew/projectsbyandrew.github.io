@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Andrew</title>
+<html lang="en"><head><meta charset="utf-8"><title>Projects by Andrew</title>
+<meta name="description" content="Projects made by Andrew, including a 3D laundry for choosing paint colours.">
+<link rel="canonical" href="https://projectsbyandrew.github.io/">
 <meta name="claude:search" content="A two-page personal website with a Home page and a Projects page. The name sits top left with two plain text links under it. One large blue circle on Home shrinks into the full stop after the name on Projects, and project tiles play live previews of interactive website layouts.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -120,7 +122,7 @@ const show=()=>{
  $(view==='home'?'t-home':'t-proj').setAttribute('aria-current','page');
  if(view==='all')setTimeout(()=>document.querySelectorAll('.shot iframe:not([src])').forEach((f,j)=>setTimeout(()=>{f.addEventListener('load',()=>setTimeout(()=>f.classList.add('ok'),120));setTimeout(()=>f.classList.add('ok'),2200);f.src=f.dataset.src},j*180)),first?0:1400);
  if(view!=='one')$('live').removeAttribute('src');
- if(view==='home'){document.title='Andrew';scrollTo(0,0)}
+ if(view==='home'){document.title='Projects by Andrew';scrollTo(0,0)}
  else if(view==='all'){document.title='Projects · Andrew';scrollTo(0,was==='one'?back:0)}
  else{const[s,n,kind,say,hint]=items[i];
   document.title=n+' · Andrew';$('title').textContent=n;
