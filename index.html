@@ -85,6 +85,9 @@ a{-webkit-tap-highlight-color:transparent}
 .quick #sun{transition-duration:.45s;transition-timing-function:cubic-bezier(.3,1.4,.5,1)}
 .hd #sun{--k:1.3}
 .press #sun{transition-duration:.16s;transition-timing-function:cubic-bezier(.2,.6,.3,1)}
+/* first opening: Home is simply there; elsewhere the dot appears in place just after the name */
+.wait #sun{transition:none}
+.arrive #sun{transition:clip-path .45s cubic-bezier(.2,.7,.2,1) .3s}
 /* leaving a project: the dot sets off at once and the project fades out under it */
 .closing #sun{transition-duration:.8s;transition-timing-function:cubic-bezier(.3,.2,.1,1)}
 .closing.fading #stage{z-index:7}
@@ -112,10 +115,11 @@ const sun=$('sun').style;
 let view='home';
 const place=()=>{
  const W=document.documentElement.clientWidth,H=$('stage').clientHeight,m=Math.min(W,H);let x,y,d;
- const n=$('nm'),r=n.getBoundingClientRect(),f=parseFloat(getComputedStyle(n).fontSize);
+ const n=$('nm'),r=n.getBoundingClientRect(),c=getComputedStyle(n),f=parseFloat(c.fontSize),up=c.transform==='none'?0:new DOMMatrix(c.transform).m42; // up: how far the name still has to rise
+
  if(view==='home'){if(W<700){x=W*.62;y=H*.74;d=W*1.05}else{x=W*.74;y=H*.62;d=Math.min(W*.62,H*.62)}}
  else if(view==='one'){d=16;x=36;if(document.body.classList.contains('mid')){let yy=88;try{const h=$('live').contentDocument.getElementById('help').getBoundingClientRect();if(h.width){x=h.left+h.width/2;yy=h.bottom+26}else x=37}catch(e){x=37}y=scrollY+yy;document.body.style.setProperty('--bx',x+'px');document.body.style.setProperty('--by',yy+'px')}else y=scrollY+36}
- else{d=f*.15;x=r.right+scrollX+f*.03+d/2;y=$('bl').getBoundingClientRect().top+scrollY-d*.47}
+ else{d=f*.15;x=r.right+scrollX+f*.03+d/2;y=$('bl').getBoundingClientRect().top-up+scrollY-d*.47}
  sun.setProperty('--x',x+'px');sun.setProperty('--y',y+'px');sun.setProperty('--d',d+'px');sun.setProperty('--s',d/1200);
  const hd=$('homedot');hd.hidden=view!=='all';if(view==='all'){const hr=document.querySelector('header').getBoundingClientRect();hd.style.left=(x-hr.left-scrollX)+'px';hd.style.top=(y-hr.top-scrollY)+'px'}};
 addEventListener('resize',place);
@@ -138,7 +142,11 @@ const show=()=>{shown=location.hash;
   $('live').title=n+', working version';$('live').src=s+'.html?v=12172120';
   }
  place();setTimeout(place,1300);first=false};
-$('live').addEventListener('load',()=>{setTimeout(place,400);setTimeout(place,1500)});addEventListener('hashchange',()=>{if(location.hash!==shown)show()});show();
+$('live').addEventListener('load',()=>{setTimeout(place,400);setTimeout(place,1500)});addEventListener('hashchange',()=>{if(location.hash!==shown){b0.remove('wait','arrive');show()}});
+b0.add('wait');show();
+if(view==='home')$('nm').style.animation='none';else sun.setProperty('--k',0);
+void $('sun').offsetWidth;
+requestAnimationFrame(()=>requestAnimationFrame(()=>{b0.remove('wait');if(view!=='home')b0.add('arrive');sun.removeProperty('--k');setTimeout(()=>b0.remove('arrive'),900)}));
 // back dot: shrinks under a finger or mouse, a touch more on a mouse click, then grows back as it travels. Slide a finger off it to cancel.
 {const b=document.body,el=$('back');let t0=0,x0=0,y0=0,far=false,down=false,end=0;
  const press=(k=.65)=>{clearTimeout(end);t0=performance.now();b.classList.add('press');sun.setProperty('--k',k)};
