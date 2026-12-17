@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Built-in dark mode</title>
+<title>Built-in light switches</title>
 <meta name="claude:search" content="One page split into three bands, each with its own light and dark toggle that is already part of the page: a full stop, a first letter and a picture. Tap the blue in any band and only that band changes. Minimal, with one blue dot as the sun. Also known as theme switch, dark mode toggle or interaction design portfolio.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -13,56 +13,59 @@
 body{margin:0;background:#111;font:18px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 section{background:var(--bg);color:var(--ink);border-top:1px solid var(--line);transition:background .2s,color .2s,border-color .2s;position:relative;overflow:hidden}
 section:first-child{border:0}
-h1,p{margin:0;font-weight:400}
-.cp{display:flex;justify-content:flex-end;gap:9px;padding:22px max(4vw,20px);font-size:15px;color:var(--soft);transition:color .2s}
-.cp h2{font:inherit;font-weight:600;margin:0;color:var(--ink)}
+p{margin:0}
+.big{margin:0;font-size:clamp(34px,6.2vw,62px);line-height:1.05;font-weight:500;letter-spacing:-.045em}
 .col{max-width:768px;margin:auto;padding:0 24px}
 button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 button:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:8px}
 svg{display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-/* opened inside the main site: a strip that stays at the top for the back dot */
-.in body{padding-top:72px}.in body::before{content:"";position:fixed;left:0;right:0;top:0;height:72px;z-index:5;background:#F7F5F6;border-bottom:1px solid #CFCCCE}
+/* a strip that stays at the top: the page name, and room for the back dot inside the main site */
+body{padding-top:72px}
+#bar{position:fixed;left:0;right:0;top:0;height:72px;z-index:5;margin:0;display:flex;align-items:center;padding-left:24px;background:#F7F5F6;color:#161618;border-bottom:1px solid #CFCCCE;font-size:16px;font-weight:600}
+.in #bar{padding-left:60px}
 /* the tile on the Projects page: only the first letter, playing by itself */
-.pv body{overflow:hidden;background:#F7F5F6}.pv #letter p{font-size:35px;line-height:1.5}.pv #stop,.pv #picture,.pv .cp{display:none}
+.pv body{overflow:hidden;padding:0;background:#F7F5F6}.pv #letter p:not(.by){font-size:40px;line-height:1.4}.pv .by{font-size:22px}.pv #stop,.pv #picture,.pv #bar,.pv #letter .big{display:none}
 .pv #letter{min-height:100vh;border:0;display:flex;align-items:center}.pv #letter .col{padding-block:0}
 </style><script>{const h=document.documentElement.classList;if(location.hash==='#preview')h.add('pv');else if(parent!==self&&new URLSearchParams(location.search).has('v'))h.add('in')}</script></head><body>
+
+<h1 id="bar">Built-in light switches</h1>
 
 <style>
 #stop .col{padding-block:clamp(64px,12vh,130px) clamp(72px,14vh,150px)}
 /* the title sits in a box that ends at the line, so the dot can sink behind it */
 .tb{overflow:hidden;border-bottom:2px solid var(--line);padding:4px 0 26px;transition:border-color .2s}
-h1{font-size:clamp(33px,7vw,68px);line-height:1.04;font-weight:500;letter-spacing:-.045em}
 .st{position:relative;display:inline-block;width:.2em;height:.2em;border-radius:50%;background:var(--blue);margin-left:.07em}
 .st::after{content:"";position:absolute;inset:-18px}.st:focus-visible{border-radius:50%}
-#stop p{margin-top:24px;color:var(--soft);max-width:46ch}
+#stop p{margin-top:24px;color:var(--soft);max-width:60ch;text-wrap:balance}
 </style>
-<section id="stop" class="day"><div class="cp"><h2>Falling full stop</h2></div>
-<div class="col"><div class="tb"><h1>Three light switches, built into the page<button class="st" aria-label="Dark mode, the full stop"></button></h1></div>
-<p>Tap the blue to go from light to dark. Two of them stop at blue hour on the way.</p></div></section>
+<section id="stop" class="day"><div class="col"><div class="tb"><h2 class="big">Falling full stop<button class="st" aria-label="Dark mode, the full stop"></button></h2></div>
+<p>Tap the blue to go from light to dark.</p></div></section>
 
 <style>
-#letter .col{padding-block:clamp(48px,9vh,100px) clamp(80px,14vh,150px)}
-#letter p{font-size:clamp(21px,2.9vw,27px);line-height:1.55;letter-spacing:-.01em}
+#letter .col{padding-block:clamp(72px,12vh,130px) clamp(80px,14vh,150px)}
+.by{margin-top:14px;font-size:15px;color:var(--soft);transition:color .2s}
+#letter .big{margin-bottom:34px}
+#letter p:not(.by){font-size:clamp(21px,2.9vw,27px);line-height:1.55;letter-spacing:-.01em}
 .le{display:inline-block;width:3.5em;height:3.5em;vertical-align:baseline;margin:0 .12em -.04em -.04em}
 .le svg{width:100%;height:100%}.le .ho{fill:var(--bg);transition:fill .2s}
 .le:focus-visible{border-radius:50%}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 </style>
-<section id="letter" class="day"><div class="cp"><h2>Crescent letter</h2></div>
-<div class="col"><p><button class="le" aria-label="Dark mode, the first letter"><svg viewBox="0 0 100 100" aria-hidden="true"><g><circle cx="50" cy="50" r="50" fill="#0066FF"/><circle class="ho" r="37.5"/></g></svg></button><span class="sr">O</span>n a clear evening, the hills keep the light a little longer than the houses do. This is sample text, here to show how a story reads before and after the sun goes down.</p></div></section>
+<section id="letter" class="day"><div class="col"><h2 class="big">Crescent letter</h2><p><button class="le" aria-label="Dark mode, the first letter"><svg viewBox="0 0 100 100" aria-hidden="true"><g><circle cx="50" cy="50" r="50" fill="#0066FF"/><circle class="ho" r="37.5"/></g></svg></button><span class="sr">O</span>nce upon a midnight dreary, while I pondered, weak and weary.</p>
+<p class="by">Edgar Allan Poe, The Raven</p></div></section>
 
 <style>
-#picture .col{padding-block:clamp(48px,9vh,100px) clamp(80px,14vh,150px)}
-#picture h3{font-size:clamp(30px,4.6vw,44px);line-height:1.05;font-weight:500;letter-spacing:-.045em;margin:0 0 26px}
+#picture .col{padding-block:clamp(72px,12vh,130px) clamp(80px,14vh,150px)}
+#picture .big{margin-bottom:30px}#picture .line{font-size:clamp(21px,2.9vw,27px);line-height:1.4;letter-spacing:-.01em;text-wrap:balance}
 #picture .pc{position:relative;width:100%;border-radius:22px;overflow:hidden;margin-bottom:26px}
 .sb{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%}#picture .sb:focus-visible{outline-offset:-8px;border-radius:50%}
 #picture svg{width:100%;height:clamp(228px,40vw,293px)}#picture svg *{transition:fill .2s}
 </style>
-<section id="picture" class="day"><div class="cp"><h2>Setting sun</h2></div>
-<div class="col"><h3>Sample title</h3>
+<section id="picture" class="day"><div class="col"><h2 class="big">Setting sun</h2>
 <div class="pc"><svg viewBox="0 0 720 293" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="720" height="293" fill="var(--sky)"/><circle data-s cx="450" r="30" fill="#0066FF"/><path d="M0 174C110 128 220 134 340 174S560 210 720 137V293H0Z" fill="var(--far)"/><path d="M0 220C150 183 260 235 420 217S630 195 720 217V293H0Z" fill="var(--mid)"/><path d="M0 259C180 235 310 271 480 253S660 241 720 255V293H0Z" fill="var(--near)"/></svg><button class="sb"></button></div>
-<p>A little text sits under the picture. The sun rests on the hills at blue hour, and the page goes dark once it has set.</p></div></section>
+<p class="line">The sun rises and the sun sets, and hurries back to where it rises.</p>
+<p class="by">Ecclesiastes 1:5 (NIV)</p></div></section>
 
 <script>
 {
