@@ -91,18 +91,18 @@ addEventListener('resize',()=>{size();again()});
 document.fonts?.ready.then(()=>{size();again()});
 
 /* three settings in a loop: day, blue hour, night, then straight back to day. draw() gets the step (0, 1 or 2) and how far through it */
-function three(id,b,name,ms,draw){
+function three(id,b,name,ms,draw,wait){
   const sec=$('#'+id),tw=tween(),T=['day','blue','night'],N=['day','blue hour','night'];let goal=0,at=0;
-  const put=n=>{at=n;const i=Math.floor(n)%3,f=n%1;draw(i,f);sec.className=T[(i+Math.round(f))%3]};
+  const put=n=>{at=n;const i=Math.floor(n)%3,f=n%1;draw(i,f);sec.className=T[(i+(wait&&i==2?0:Math.round(f)))%3]};
   const say=()=>b.setAttribute('aria-label',`Theme, ${name}: ${N[goal%3]}`);
   b.addEventListener('click',()=>{goal++;say();const a=at,z=goal;tw.run(ms,f=>put(a+(z-a)*ease(f)))});
   put(0);say();
 }
 const between=(P,i,f)=>P[i][0].map((a,j)=>a+(P[i][1][j]-a)*f);
 
-/* first letter: full sun, crescent, ring, then the ring fills in again */
+/* first letter: full sun, crescent, ring, then the shadow slides off the other side. The page stays dark until it has gone */
 const ho=$('.ho');
-three('letter',$('.le'),'the first letter',500,(i,f)=>{const [x,y,q]=between([[[142,16,42],[71,39,42]],[[71,39,42],[50,50,37.5]],[[50,50,37.5],[50,50,0]]],i,f);ho.setAttribute('cx',x);ho.setAttribute('cy',y);ho.setAttribute('r',q)});
+three('letter',$('.le'),'the first letter',500,(i,f)=>{const [x,y,q]=between([[[142,16,42],[71,39,42]],[[71,39,42],[50,50,37.5]],[[50,50,37.5],[-46,92,42]]],i,f);ho.setAttribute('cx',x);ho.setAttribute('cy',y);ho.setAttribute('r',q)},true);
 
 /* picture: high, resting on the hills, only a sliver left, then straight back up */
 const sun=$('[data-s]'),pc=$('.pc svg'),sb=$('.sb');let sy=72;
