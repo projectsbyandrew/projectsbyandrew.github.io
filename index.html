@@ -114,7 +114,7 @@ const items=[
  ['one-sentence','One sentence',web,'The whole site is a sentence. Each part grows when you choose it.','Tap a line',640,'--c:6;--m:2;--a:4/3'],
  ['orbit','Orbit',web,'The menu is a ring. Choosing a page turns the ring until that page is at the top.','Tap a point on the ring',600,'--c:6;--m:2;--a:4/3']];
 const $=id=>document.getElementById(id);
-$('pile').innerHTML=items.map(([s,n,k,,,w,at],i)=>`<a class="card${/--m:1/.test(at)?' half':''}" style="--z:${i+1};${at}" href="${s==='laundry'?'laundry/':'#'+s}"><div class="name"><b>${n}</b><span>${k}</span></div><div class="shot" data-w="${w}"><iframe data-src="${s==='laundry'?'laundry/':s+'.html'}?v=12181640#preview" tabindex="-1" aria-hidden="true" title=""></iframe></div></a>`).join('');
+$('pile').innerHTML=items.map(([s,n,k,,,w,at],i)=>`<a class="card${/--m:1/.test(at)?' half':''}" style="--z:${i+1};${at}" href="${s==='laundry'?'laundry/':'#'+s}"><div class="name"><b>${n}</b><span>${k}</span></div><div class="shot" data-w="${w}"><iframe data-src="${s==='laundry'?'laundry/':s+'.html'}?v=12192115#preview" tabindex="-1" aria-hidden="true" title=""></iframe></div></a>`).join('');
 const fit=e=>{for(const{target:t,contentRect:r}of e){if(!r.width)continue;const f=t.firstElementChild,w=+t.dataset.w;f.style.width=w+'px';f.style.height=Math.ceil(w*r.height/r.width)+'px';f.style.transform=`scale(${r.width/w})`}};
 const size=new ResizeObserver(fit);document.querySelectorAll('.shot').forEach(s=>size.observe(s));
 const sun=$('sun').style;
