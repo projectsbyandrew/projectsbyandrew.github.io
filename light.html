@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>3 built-in light switches</title>
-<meta name="claude:search" content="One page split into three bands, each with its own light and dark toggle that is already part of the page: a first letter, a full stop and a picture. Tap the blue in any band and only that band changes. Minimal, with one blue dot as the sun. Also known as theme switch, dark mode toggle or interaction design portfolio.">
+<title>4 built-in light switches</title>
+<meta name="claude:search" content="One page split into four bands, each with its own light and dark toggle that is already part of the page: a first letter, a full stop, a picture and a hanging chain you pull like an old lamp. Tap or pull the blue in any band and only that band changes. Minimal, with one blue dot as the sun. Also known as theme switch, dark mode toggle or interaction design portfolio.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -25,17 +25,17 @@ svg{display:block}
 #bar{display:none}
 .in #bar{display:block;position:fixed;left:0;right:0;top:0;height:72px;z-index:5;background:#F7F5F6;border-bottom:1px solid #CFCCCE}
 /* the tile on the Projects page: only the first letter, playing by itself */
-.pv body{overflow:hidden;padding:0;background:#F7F5F6}.pv #letter p:not(.by){font-size:40px;line-height:1.4}.pv .by{font-size:22px}.pv #stop,.pv #picture,.pv #bar,.pv #letter .big{display:none}
+.pv body{overflow:hidden;padding:0;background:#F7F5F6}.pv #letter p:not(.by){font-size:40px;line-height:1.4}.pv .by{font-size:22px}.pv #stop,.pv #picture,.pv #chain,.pv #bar,.pv #letter .big{display:none}
 .pv #letter{min-height:100vh;border:0;display:flex;align-items:center}.pv #letter .col{padding-block:0}
 </style><script>{const h=document.documentElement.classList;if(location.hash==='#preview')h.add('pv');else if(parent!==self&&new URLSearchParams(location.search).has('v'))h.add('in')}</script></head><body>
 
-<header id="bar"><h1 class="sr">3 built-in light switches</h1></header>
+<header id="bar"><h1 class="sr">4 built-in light switches</h1></header>
 
 <style>
-#letter .col{padding-block:clamp(72px,12vh,130px) clamp(80px,14vh,150px)}
+#letter .col{padding-block:clamp(48px,8vh,88px) clamp(52px,9vh,96px)}
 .ln{display:inline-block}
 .by{margin-top:14px;font-size:clamp(14px,calc(var(--q)*.75),15px);color:var(--soft);transition:color .2s}
-#letter .big{margin-bottom:34px}
+#letter .big{margin-bottom:26px}
 #letter p:not(.by){font-size:var(--q);line-height:1.55;letter-spacing:-.01em}
 .le{display:inline-block;width:3.5em;height:3.5em;vertical-align:baseline;margin:0 -.3em -.035em -.04em}
 .le svg{width:100%;height:100%}.le .ho{fill:var(--bg);transition:fill .2s}
@@ -44,10 +44,21 @@ svg{display:block}
 </style>
 <section id="letter" class="day"><div class="col"><h2 class="big">Crescent letter</h2><p><button class="le" aria-label="Dark mode, the first letter"><svg viewBox="0 0 100 100" aria-hidden="true"><g><circle cx="50" cy="50" r="50" fill="#0000FF"/><circle class="ho" r="37.5"/></g></svg></button><span class="sr">O</span>nce upon a midnight dreary, <span class="ln">while I pondered, weak and weary.</span></p>
 <p class="by">Edgar Allan Poe, The Raven</p></div></section>
+<style>
+#chain .col{padding-block:clamp(48px,8vh,88px) clamp(52px,9vh,96px);min-height:340px}
+#chain .big{margin-bottom:24px}
+#chain .line{font-size:var(--q);line-height:1.4;letter-spacing:-.01em;text-wrap:balance}
+#chain canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pull{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;z-index:1}
+@media (max-width:920px){#chain .col{padding-right:76px}}
+</style>
+<section id="chain" class="day"><canvas aria-hidden="true"></canvas><div class="col"><h2 class="big">Pull chain</h2>
+<p class="line">Pause you who read this, and think for a moment of the long chain of iron or gold, of thorns or flowers, that would never have bound you, but for the formation of the first link on one memorable day.</p>
+<p class="by">Charles Dickens, Great Expectations</p></div><button class="pull" aria-label="Dark mode, the chain" aria-pressed="false"></button></section>
 
 <style>
 #stop .big{white-space:nowrap}
-#stop .col{padding-block:clamp(64px,12vh,130px) clamp(72px,14vh,150px)}
+#stop .col{padding-block:clamp(44px,8vh,88px) clamp(48px,9vh,96px)}
 /* the title sits in a box that ends at the line, so the dot can sink behind it */
 .tb{overflow:hidden;border-bottom:2px solid var(--line);padding:4px 0 26px;transition:border-color .2s}
 .st{position:relative;display:inline-block;width:.2em;height:.2em;border-radius:50%;background:var(--blue);margin-left:.07em}
@@ -58,8 +69,8 @@ svg{display:block}
 <p class="by">Isaac Babel, Guy de Maupassant</p></div></section>
 
 <style>
-#picture .col{padding-block:clamp(72px,12vh,130px) clamp(80px,14vh,150px)}
-#picture .big{margin-bottom:30px}#stop .line{margin-top:30px}#stop .line,#picture .line{font-size:var(--q);line-height:1.4;letter-spacing:-.01em;text-wrap:balance}
+#picture .col{padding-block:clamp(48px,8vh,88px) clamp(52px,9vh,96px)}
+#picture .big{margin-bottom:24px}#stop .line{margin-top:24px}#stop .line,#picture .line{font-size:var(--q);line-height:1.4;letter-spacing:-.01em;text-wrap:balance}
 #picture .pc{position:relative;width:100%;border-radius:22px;overflow:hidden;margin-bottom:26px}
 .sb{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%}#picture .sb:focus-visible{outline-offset:-8px;border-radius:50%}
 #picture svg{width:100%;height:clamp(228px,40vw,293px)}#picture svg *{transition:fill .2s}
@@ -68,6 +79,7 @@ svg{display:block}
 <div class="pc"><svg viewBox="0 0 720 293" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="720" height="293" fill="var(--sky)"/><circle data-s cx="450" r="30" fill="#0000FF"/><path d="M0 174C110 128 220 134 340 174S560 210 720 137V293H0Z" fill="var(--far)"/><path d="M0 220C150 183 260 235 420 217S630 195 720 217V293H0Z" fill="var(--mid)"/><path d="M0 259C180 235 310 271 480 253S660 241 720 255V293H0Z" fill="var(--near)"/></svg><button class="sb"></button></div>
 <p class="line">The sun rises and the sun sets, and hurries back to where it rises.</p>
 <p class="by">Ecclesiastes 1:5 (NIV)</p></div></section>
+
 
 <script>
 {
@@ -114,6 +126,76 @@ three('picture',sb,'the sun in the picture',500,(i,f)=>{sy=between([[[72],[193]]
 new ResizeObserver(aim).observe(pc);
 
 if(location.hash==='#preview'&&!calm){let vis=true;new IntersectionObserver(e=>{vis=e[e.length-1].isIntersecting}).observe(document.documentElement);setInterval(()=>{vis&&$('.le').click()},2000)}
+}
+</script>
+
+<script>
+/* pull chain: a short curb chain hanging from the top of its band, pulled like a lamp cord. Loads only when the band is near the screen, and never in the Projects tile */
+{
+const sec=document.getElementById('chain'),btn=sec.querySelector('.pull'),cv=sec.querySelector('canvas');
+let night=false;
+const set=n=>{night=n;sec.className=n?'night':'day';btn.setAttribute('aria-pressed',n)};
+const pv=document.documentElement.classList.contains('pv');
+function start(){
+ const V3=THREE.Vector3,R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+ R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;
+ const scene=new THREE.Scene(),cam=new THREE.OrthographicCamera(0,1,0,-1,-500,500);
+ const pm=new THREE.PMREMGenerator(R),env=new THREE.Scene();
+ env.add(new THREE.Mesh(new THREE.BoxGeometry(100,100,100),new THREE.MeshBasicMaterial({color:0x6a6a70,side:THREE.BackSide})));
+ [[0,40,0,60,1],[45,10,20,20,2],[-45,5,-10,24,1.6],[0,-10,45,30,.9]].forEach(([x,y,z,s,b])=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(s,s),new THREE.MeshBasicMaterial({color:new THREE.Color(b,b,b),side:THREE.DoubleSide}));p.position.set(x,y,z);p.lookAt(0,0,0);env.add(p)});
+ scene.environment=pm.fromScene(env,.04).texture;
+ const steel=new THREE.MeshStandardMaterial({color:0xD9DADC,metalness:1,roughness:.2}),blue=new THREE.MeshStandardMaterial({color:0x0000ff,metalness:.3,roughness:.35});
+ // one curb link: flat wire round an oval, twisted and pressed
+ const SU=56,SV=20,sx=1.3,w=.34,pos=[],idx=[],Z=new V3(0,0,1);
+ const pr=Array.from({length:SV},(_,i)=>{const t=i/SV*Math.PI*2,c=Math.cos(t),s=Math.sin(t),e=2/9;return[1.35*Math.sign(c)*Math.abs(c)**e,.7*Math.sign(s)*Math.abs(s)**e]});
+ const C=u=>{const t=u*Math.PI*2;return new V3(sx*Math.cos(t),Math.sin(t),0)};
+ for(let i=0;i<SU;i++){const P=C(i/SU),tg=C((i+1)/SU).sub(C((i-1+SU)/SU)).normalize(),n=new V3().crossVectors(tg,Z).normalize(),b=new V3().crossVectors(n,tg);pr.forEach(([x,y])=>pos.push(P.x+(n.x*x+b.x*y)*w,P.y+(n.y*x+b.y*y)*w,P.z+(n.z*x+b.z*y)*w))}
+ for(let i=0;i<pos.length;i+=3){const th=.63*pos[i]/sx,y=pos[i+1],z=pos[i+2];pos[i+1]=y*Math.cos(th)-z*Math.sin(th);pos[i+2]=(y*Math.sin(th)+z*Math.cos(th))*.4}
+ for(let i=0;i<SU;i++)for(let j=0;j<SV;j++){const a=i*SV+j,b=((i+1)%SU)*SV+j,c=((i+1)%SU)*SV+(j+1)%SV,d=i*SV+(j+1)%SV;idx.push(a,b,c,a,c,d)}
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();const k=1/(sx*(1+w*1.35));geo.scale(k,k,k);
+ const N=13,L=17,meshes=[],pts=[],old=[];
+ for(let i=0;i<N-1;i++){const m=new THREE.Mesh(geo,i===N-2?blue:steel);m.scale.setScalar(L*.9);scene.add(m);meshes.push(m)}
+ const knob=new THREE.Mesh(new THREE.SphereGeometry(10,32,16),blue);scene.add(knob);
+ let W=1,H=1,ax=0;
+ const col=sec.querySelector('.col');
+ function layout(){const r=sec.getBoundingClientRect(),c=col.getBoundingClientRect();W=r.width;H=r.height;R.setSize(W,H,false);cam.right=W;cam.bottom=-H;cam.updateProjectionMatrix();
+  ax=W-(c.right-r.left)>110?c.right-r.left+40:W-38}
+ layout();new ResizeObserver(layout).observe(sec);
+ for(let i=0;i<N;i++){pts.push(new V3(ax,i*L,0));old.push(pts[i].clone())}
+ let grab=false,armed=true,tug=0;const tgt=new V3(),TRAVEL=30;
+ const local=e=>{const r=sec.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ const near=(x,y)=>{const h=pts[N-1];return Math.hypot(h.x-x,h.y-y)<44||pts.some(p=>Math.hypot(p.x-x,p.y-y)<18)};
+ const aimAt=(x,y)=>tgt.set(x,y,0);
+ sec.addEventListener('pointerdown',e=>{const[x,y]=local(e);if(near(x,y)){grab=true;aimAt(x,y);sec.setPointerCapture(e.pointerId);e.preventDefault()}});
+ sec.addEventListener('pointermove',e=>{const[x,y]=local(e);if(grab)aimAt(x,y);else sec.style.cursor=near(x,y)?'grab':''});
+ const up=()=>{if(grab)for(let i=0;i<N;i++)old[i].lerp(pts[i],.7);grab=false};
+ sec.addEventListener('pointerup',up);sec.addEventListener('pointercancel',up);
+ sec.addEventListener('touchmove',e=>{if(grab)e.preventDefault()},{passive:false});
+ btn.addEventListener('click',e=>{if(e.detail===0)tug=.25});  // keyboard: a short tug
+ function step(dt){
+  for(let i=0;i<N;i++){const p=pts[i],o=old[i],v=p.clone().sub(o).multiplyScalar(.975),sp=v.length();if(sp>8)v.multiplyScalar(8/sp);o.copy(p);p.add(v);p.y+=2600*dt*dt}
+  const p0=pts[0];p0.x=ax;p0.y=Math.min(TRAVEL,Math.max(0,p0.y-p0.y*.18));
+  if(tug>0){tug-=dt;pts[N-1].y+=6}
+  if(grab){const h=pts[N-1];h.lerp(tgt,.3);old[N-1].lerp(h,.8)}
+  for(let it=0;it<16;it++){
+   for(let i=0;i<N-1;i++){const a=pts[i],b=pts[i+1],d=b.clone().sub(a),len=d.length()||1e-6,f=(len-L)/len*.5,wa=i===0?.15:1,wb=i+1===N-1?(grab?.05:.35):1;a.addScaledVector(d,f*wa*2/(wa+wb));b.addScaledVector(d,-f*wb*2/(wa+wb))}
+   p0.x=ax;p0.y=Math.min(TRAVEL,Math.max(0,p0.y))}
+  if(armed&&p0.y>TRAVEL*.8){armed=false;set(!night)}
+  if(!armed&&p0.y<6&&!grab&&tug<=0)armed=true;
+ }
+ const fz=new V3(0,0,1),mx=new THREE.Matrix4();
+ function place(){
+  for(let i=0;i<N-1;i++){const a=pts[i],b=pts[i+1],x=new V3(b.x-a.x,-(b.y-a.y),0).normalize(),y=new V3().crossVectors(fz,x);mx.makeBasis(x,y,fz);const m=meshes[i];m.position.set((a.x+b.x)/2,-(a.y+b.y)/2,0);m.quaternion.setFromRotationMatrix(mx)}
+  const h=pts[N-1],d=h.clone().sub(pts[N-2]).normalize(),kx=h.x+d.x*9,ky=h.y+d.y*9;knob.position.set(kx,-ky,0);btn.style.left=kx+'px';btn.style.top=ky+'px';
+ }
+ let vis=true,last=performance.now(),acc=0;const STEP=1/120;
+ new IntersectionObserver(e=>{vis=e[e.length-1].isIntersecting}).observe(sec);
+ (function loop(now){acc+=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(vis){while(acc>=STEP){step(STEP);acc-=STEP}place();R.render(scene,cam)}else acc=0;requestAnimationFrame(loop)})(performance.now());
+}
+// without the 3D model, the blue button still switches the band
+btn.addEventListener('click',e=>{if(!window.THREE)set(!night)});
+if(!pv){let asked=false;const load=()=>{if(asked)return;asked=true;const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';sc.onload=start;document.head.appendChild(sc)};
+ new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting))load()},{rootMargin:'400px'}).observe(sec)}
 }
 </script>
 </body></html>
