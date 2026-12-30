@@ -82,3 +82,5 @@ input[type=range]{width:100%;height:44px;accent-color:var(--venom);touch-action:
 @media (hover:none){.keys{display:none}}
 @media (prefers-reduced-motion:reduce){#power.ready,.tag.hunt::before{animation:none}}
 @media (max-height:740px) and (max-aspect-ratio:1/1),(max-height:480px){#snakes .strip{margin-bottom:8px}#snakes .strip button{width:62px;height:62px}#snakes #info>p{display:none}#snakes #info h2{font-size:30px;margin-bottom:6px}#snakes .sheet{padding:14px 18px 14px}#snakes .chip{padding:7px 12px;margin-bottom:8px;gap:10px;font-size:16px}#snakes .chip .ic{width:26px;height:26px}#snakes .chip span span{font-size:15px;line-height:1.2}#snakes .chip .alt{min-height:44px;padding:0 12px;--c:12px}#snakes .goal{margin-bottom:8px}#snakes .goal div{margin-top:4px}#snakes .go{min-height:54px}}
+
+#gems{grid-column:1/-1;display:flex;gap:3px;margin-top:9px}#gems span{width:20px;height:20px;color:#0b1a12b0;filter:drop-shadow(0 0 1px #fff6)}#gems .ic{width:20px;height:20px;display:block}#gems .on{color:var(--g);filter:drop-shadow(0 0 5px var(--g))}#gems .hit{animation:bump .4s}.edge.jewel{color:#ff6ad0}

@@ -6,7 +6,7 @@ import { Builder, col } from './build.js';
 import { DPROF, dragonHead, plateGeometry, legGeometry, wingGeometry, tailGeometry } from './dragon.js';
 
 export const NS = 128;            // path samples per snake
-const ROWS = 40;                  // snakes (and bitten-off tails) that can be on screen
+const ROWS = 44;                  // snakes (and bitten-off tails) that can be on screen
 export const HEAD = 3.5;          // head length, in body radii
 const PATLEN = 30;                // body length covered by a skin's pattern, in body radii
 
@@ -42,6 +42,7 @@ function patternAt(s, d, v) {
     case 'magma': { const [r] = voronoi(d * .45 + n, v * 4 + n); k = smooth(.1, .5, r); g = 1 - smooth(.02, .16, r); break; }
     case 'vine': { const [r, id] = voronoi(d * .5 + n * .8, v * 5); k = id; h = fbm(d * 1.6, v * 14) > .6 ? 1 : 0; g = r < .05 ? .25 : 0; break; }
     case 'deep': { const z = (d * .5 + top * 1.5 + n) % 1; k = z; const q = voronoi(d * .9, v * 8); h = q[2] < .2 ? 1 : 0; g = h * (top < .7 ? 1 : .3); break; }
+    case 'jewel': { const [r, id] = voronoi(d * .8 + s.seed, v * 6), q = id * 6, f = x => { const t = (x + q) % 6; return 255 * clamp(t < 1 ? t : t < 3 ? 1 : t < 4 ? 4 - t : 0, .12, 1); }; c = r < .09 ? [255, 255, 255] : [f(0), f(4), f(2)]; return [c[0], c[1], c[2], r < .09 ? 150 : id * 110]; }
     default: k = n;
   }
   c = mix3(mix3(A, B, clamp(k)), C, clamp(h));
@@ -58,7 +59,7 @@ function patternTexture(s) {
     const p = patternAt(s, (i + .5) / W * PATLEN, (j + .5) / H), n = (j * W + i) * 4;
     D[n] = p[0]; D[n + 1] = p[1]; D[n + 2] = p[2]; D[n + 3] = p[3];
   }
-  const t = new T.DataTexture(D, W, H, T.RGBAFormat); t.colorSpace = T.SRGBColorSpace; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.wrapT = T.RepeatWrapping; t.anisotropy = 4; t.needsUpdate = true;
+  const t = new T.DataTexture(D, W, H, T.RGBAFormat); t.colorSpace = T.SRGBColorSpace; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.wrapS = T.MirroredRepeatWrapping; t.wrapT = T.RepeatWrapping; t.anisotropy = 4; t.needsUpdate = true;
   patCache.set(s.id, t); return t;
 }
 
@@ -144,7 +145,7 @@ const V_BODY = /* glsl */`
 attribute vec2 aSp; uniform float uSpike; uniform vec3 uSpikeCol; uniform float uCut;
 void bend(out vec3 pos, out vec3 nor, out vec3 tan_){
   float t = position.z, d0 = uStart, d = mix(d0, uLen, t); vec4 c; vec3 S, U, F; frameAt(d / uLen * ${NS - 1}., c, S, U, F);
-  float dr = d / uRad, back = (uLen - d) / uRad, tail = pow(clamp(back / max(3., .42 * uLen / uRad), 0., 1.), .72);
+  float dr = d / uRad, back = (uLen - d) / uRad, tail = pow(clamp(back / max(3., min(11., .42 * uLen / uRad)), 0., 1.), .72);
   float R = uRad * mix(1., mix(.775, 1., smoothstep(3.5, 9., dr)), uCut) * tail * c.w * girth(dr), hd = hoodAt(dr);
   float y = position.y + aSp.x * uSpike * 1.15;
   pos = c.xyz + S * position.x * R * (1. + hd) + U * (y * R * (1. - hd * .3) + R * .64);
@@ -156,7 +157,7 @@ const V_PLATE = /* glsl */`
 attribute vec4 aK, aBase;
 void bend(out vec3 pos, out vec3 nor, out vec3 tan_){
   vec3 p = mix(aBase.xyz, position, uDrag); float dr = -p.z, d = min(dr * uRad, uLen); vec4 c; vec3 S, U, F; frameAt(d / uLen * ${NS - 1}., c, S, U, F);
-  float back = max(0., uLen - dr * uRad) / uRad, tail = pow(clamp(back / max(3., .42 * uLen / uRad), 0., 1.), .72), R = uRad * tail * c.w * girth(dr), hd = hoodAt(dr);
+  float back = max(0., uLen - dr * uRad) / uRad, tail = pow(clamp(back / max(3., min(11., .42 * uLen / uRad)), 0., 1.), .72), R = uRad * tail * c.w * girth(dr), hd = hoodAt(dr);
   pos = c.xyz + S * p.x * R * (1. + hd) + U * (p.y * R * (1. - hd * .3) + R * .64); nor = normalize(S * normal.x + U * normal.y + F * normal.z); tan_ = -F;
   vS = uv; vK = aK; vCol = color; vCell = 1.;
 }`;
@@ -244,7 +245,7 @@ export class Serpent {
     this.store = store; this.scene = scene; this.lod = lod; this.row = store.take();
     const u = this.u = { ...shared, ...(lod ? { uRim: { value: .36 }, uRimCol: { value: new T.Color(0xf4ffd8) } } : {}), uRow: { value: this.row }, uRad: { value: 1 }, uLen: { value: 10 }, uStart: { value: 3.45 }, uCut: { value: 1 }, uHood: { value: 0 }, uSpike: { value: 0 }, uSpikeCol: { value: new T.Color() }, uHead: { value: new T.Matrix4() }, uJaw: { value: 0 }, uGrow: { value: new T.Vector3(0, 0, 0) }, uPat: { value: null }, uCell: { value: new T.Vector2(4.33, 34) }, uTint: { value: new T.Vector4(1, 1, 1, 0) }, uGlowCol: { value: new T.Color() }, uEye: { value: new T.Color() }, uGlow: { value: 1 }, uGap: { value: 0 }, uAlpha: { value: 1 }, uMetal: { value: 0 }, uRough: { value: .36 }, uDrag: { value: 0 }, uElder: { value: 0 }, uScaly: { value: 1 }, uScalyV: { value: 1 }, uAccent: { value: new T.Color(0xffffff) } };
     const mk = (kind, geo) => { const m = new T.MeshStandardMaterial({ side: kind === 'body' ? T.FrontSide : T.DoubleSide, vertexColors: kind !== 'body' }); patch(m, u, kind); const d = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }); patch(d, u, kind, true); const o = new T.Mesh(geo, m); o.customDepthMaterial = d; o.frustumCulled = false; o.castShadow = o.receiveShadow = true; o.matrixAutoUpdate = false; scene.add(o); return o; };
-    this.mk = mk; this.body = mk('body', lod ? bodyGeometry(150, 22, 24) : bodyGeometry(76, 12, 13)); this.head = mk('head', new T.BufferGeometry());
+    this.mk = mk; this.body = mk('body', lod ? bodyGeometry(210, 22, 44) : bodyGeometry(124, 12, 26)); this.head = mk('head', new T.BufferGeometry());
     this.extras = []; this.wings = null; this.crown = null; this.visible = true; this.form = 0; this.kit = null; this.nx = 0; this.nz = 1;
   }
   setSkin(s) {

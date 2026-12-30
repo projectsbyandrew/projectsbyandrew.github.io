@@ -10,9 +10,9 @@ const flush = (g, A, n) => { g.instanceCount = n; for (const k in A) { A[k].clea
 const END = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
 const mat = (vs, fs, o = {}) => new T.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, uniforms: { uTime: { value: 0 } }, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendEquation: T.AddEquation, side: T.DoubleSide, ...o });
 
-export const ORB = { DOT: 0, BIG: 1, GEM: 2, COIN: 3, FIRE: 4, BUBBLE: 5 };
+export const ORB = { DOT: 0, BIG: 1, GEM: 2, COIN: 3, FIRE: 4, BUBBLE: 5, CHUNK: 6 };
 export class Orbs { // billboards shaded as little glass balls
-  constructor(scene, max = 520) {
+  constructor(scene, max = 760) {
     this.max = max; [this.g, this.A] = quads(max, [['iP', 4], ['iC', 4]]); this.m = mat(/* glsl */`attribute vec4 iP, iC; varying vec2 vU; varying vec4 vC; void main(){ vU = position.xy; vC = iC; vec4 p = viewMatrix * vec4(iP.xyz, 1.); p.xy += position.xy * iP.w * 1.9; p.z += iP.w * .6; gl_Position = projectionMatrix * p; }`, /* glsl */`
 uniform float uTime; varying vec2 vU; varying vec4 vC;
 void main(){ vec2 u = vU * 1.9; float t = vC.w, k = fract(t) * 6.2832, ty = floor(t); vec3 c = vC.rgb, o = vec3(0.); float a = 0., r = length(u), hal = pow(max(0., 1. - r / 1.9), 2.6);
@@ -53,9 +53,9 @@ varying vec2 vU; varying vec4 vC; varying vec3 vM; void main(){ float r = length
   clear() { this.pool.push(...this.list); this.list.length = 0; }
 }
 
-export const D = { CIRCLE: 0, LANE: 1, WAVE: 2, FIRE: 3, WEB: 4, PUDDLE: 5, SPOT: 6, BEAM: 7, BOLT: 8, CRACK: 9, TEETH: 10 };
+export const D = { CIRCLE: 0, LANE: 1, WAVE: 2, FIRE: 3, WEB: 4, PUDDLE: 5, SPOT: 6, BEAM: 7, BOLT: 8, CRACK: 9, TEETH: 10, SPLAT: 11 };
 export class Decals { // immediate mode: put() what should be on the ground this frame
-  constructor(scene, max = 110) {
+  constructor(scene, max = 170) {
     this.max = max; [this.g, this.A] = quads(max, [['iP', 4], ['iS', 4], ['iC', 4], ['iK', 4]]);
     this.m = mat(/* glsl */`attribute vec4 iP, iS, iC, iK; varying vec2 vU; varying vec4 vC, vK; varying vec2 vS; void main(){ vU = position.xy; vC = iC; vK = iK; vS = iS.xy; float c = cos(iP.w), s = sin(iP.w); vec2 q = position.xy * iS.xy; vec3 w = vec3(iP.x + q.x * c + q.y * s, iP.y, iP.z - q.x * s + q.y * c); gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }`, /* glsl */`
 uniform float uTime; varying vec2 vU, vS; varying vec4 vC, vK;
@@ -70,6 +70,7 @@ void main(){ float r = length(vU), an = atan(vU.x, vU.y), t = vK.x, p = vK.y, a 
  else if (t < 6.5) { a = pow(max(0., 1. - r), 1.5) * p; ad = vK.z; }
  else if (t < 7.5) { float x = abs(vU.x), y = vU.y * .5 + .5, n = ns(vec2(vU.x * 3., y * vS.y * .8 - uTime * 16.)); a = smoothstep(1., .55, x + n * .3) * smoothstep(0., .02, y) * p; c = mix(c, vec3(1.3), smoothstep(.55, .0, x) * .85); ad = .55; }
  else if (t < 8.5) { float y = vU.y * .5 + .5, f = floor(uTime * 24. + vK.z * 9.), w = (ns(vec2(y * 7., f)) - .5) * 1.3 * sin(y * 3.14159) + (ns(vec2(y * 20., f + 3.)) - .5) * .5 * sin(y * 3.14159), d = abs(vU.x - w); a = (smoothstep(.12, .02, d) + smoothstep(.55, 0., d) * .35) * p; c = mix(c, vec3(1.5), smoothstep(.1, .02, d)); ad = .9; }
+ else if (t > 10.5) { vec2 dr = vec2(cos(an), sin(an)); float n = ns(dr * 2.4 + vK.z * 40. + 9.), n2 = ns(dr * 5.5 + vK.z * 70. + 20.), e = (.36 + .34 * n + .34 * n2 * n2) * (.45 + .55 * p); a = smoothstep(e, e - .035, r); for (int i = 0; i < 6; i++) { float q = float(i) * 1.047 + vK.z * 9., l = (.72 + .24 * h2(vec2(float(i), vK.z))) * p; a = max(a, smoothstep(.0, .025, (.045 + .05 * h2(vec2(vK.z, float(i) + 3.))) - length(vU - vec2(sin(q), cos(q)) * l))); } float hi = smoothstep(.5, .75, ns(vU * 5. + vK.z * 30.)); c *= .8 + .25 * smoothstep(e - .16, e - .02, r) + .3 * hi; ad = 0.; }
  else if (t > 9.5) { float sp = abs(fract(an * 9. / 6.28318) - .5) * 2., e = .7 + .28 * (1. - sp); a = smoothstep(e, e - .05, r) * smoothstep(.6, .66, r); ad = .25; }
  else { float cr = 9.; for (int i = 0; i < 6; i++) { float q = float(i) * 1.047 + vK.z * 6.; float d = abs(mod(an - q + (ns(vec2(r * 5., float(i) * 3. + vK.z * 20.)) - .5) * 1.1 + 3.14159, 6.28318) - 3.14159) * r; cr = min(cr, d); } a = smoothstep(.075 * (1. - r) + .012, .0, cr) * step(r, p) * vC.a; ad = 0.; }
  a = clamp(a, 0., 1.) * vC.a; if (a < .004) discard; gl_FragColor = vec4(c * a, a * (1. - ad));${END}}`, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });

@@ -3,8 +3,8 @@ import * as T from 'three';
 import { TAU, clamp, lerp, smooth, fbm, vnoise, voronoi, hash, rng, mix3 } from './noise.js';
 import { merge, shared } from './serpent.js';
 
-export const R_ARENA = 44;               // play area radius
-const FIELD = 384, SPAN = 128;           // the map of lava, water and ground types
+export const R_ARENA = 88;               // play area radius
+const FIELD = 560, SPAN = 212;           // the map of lava, water and ground types
 const LOOK = {
   volcano: { sky: [0x5c3a34, 0x140c10], sun: 0xffb48a, si: 2.5, sp: [-7, 12, 3], fog: [0x1d0c0a, .0125], env: .75, exp: 1.2, rim: 0xff6a30, ra: .16, a: 'volcano_a', b: 'volcano_b', tile: 13, tint: [1.02, 1.02, 1.06], bg: 0x1d0c0a },
   jungle: { sky: [0xc8dcb8, 0x33492c], sun: 0xfff0c8, si: 3.3, sp: [-6, 12, 4], fog: [0x3c573a, .0135], env: .7, exp: 1, rim: 0xe0ffb0, ra: .28, a: 'jungle_a', b: 'jungle_b', tile: 14, tint: [1.05, 1.05, 1], bg: 0x3c573a },
@@ -114,7 +114,7 @@ export class World {
   fieldAt(x, z) { const u = clamp((x / SPAN + .5) * FIELD - .5, 0, FIELD - 1.01), v = clamp((z / SPAN + .5) * FIELD - .5, 0, FIELD - 1.01), i = u | 0, j = v | 0, a = u - i, b = v - j, F = this.field, o = (j * FIELD + i) * 4 + 1, w = FIELD * 4; return lerp(lerp(F[o], F[o + 4], a), lerp(F[o + w], F[o + w + 4], a), b) / 255; }
   depthAt(x, z) { return this.def.id === 'reef' ? 0 : this.level - this.fieldAt(x, z); }
   flowAt(x, z) { const p = this.river(x + .0), q = this.river(x + 1); const l = Math.hypot(1, q - p); return [1 / l, (q - p) / l]; }
-  river(x) { return Math.sin(x * .075 + 1.2) * 13 + Math.sin(x * .19) * 3.2; }
+  river(x) { return Math.sin(x * .047 + 1.2) * 27 + Math.sin(x * .13) * 4.5; }
 
   async load(def, progress = () => {}) {
     const L = LOOK[def.id]; this.def = def; this.look = L; let n = 0; const files = [[L.a + '_c.jpg', 1], [L.a + '_n.jpg'], [L.b + '_c.jpg', 1], [L.b + '_n.jpg'], ['lava.jpg'], ['water.jpg'], ['noise.png']];
@@ -129,7 +129,7 @@ export class World {
     const gm = new T.MeshStandardMaterial(); gm.customProgramCacheKey = () => 'ground'; gm.onBeforeCompile = sh => { Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = (modelMatrix * vec4(position, 1.)).xyz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + GROUND_F).replace('#include <map_fragment>', GROUND_MAP).replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gR;').replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(gN, 0.)).xyz);').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = gE;'); };
-    const pg = new T.PlaneGeometry(260, 260, 1, 1).rotateX(-Math.PI / 2), pm = new T.Mesh(pg, gm); pm.receiveShadow = true; G.add(pm);
+    const pg = new T.PlaneGeometry(420, 420, 1, 1).rotateX(-Math.PI / 2), pm = new T.Mesh(pg, gm); pm.receiveShadow = true; G.add(pm);
     this.makeProps(def, G); this.light(L); this.setRing(0); this.update(0, 0, { x: 0, z: 0, r: 1 }); return this;
   }
   light(L) {
@@ -139,30 +139,30 @@ export class World {
     if (this.env) this.env.dispose(); this.env = this.pm.fromScene(es, .04); sc.environment = this.env.texture; sc.environmentIntensity = L.env; this.sun.color.set(L.sun); this.sun.intensity = L.si; this.fill.color.set(L.sky[0]); this.fill.groundColor.set(L.sky[1]); this.fill.intensity = .55;
   }
   makeObstacles(def) {
-    const r = rng(def.seed * 7919), O = this.obstacles = []; let tries = 0; const want = 15;
+    const r = rng(def.seed * 7919), O = this.obstacles = []; let tries = 0; const want = 46;
     while (O.length < want && tries++ < 4000) { const a = r() * TAU, d = 23.5 + Math.sqrt(r()) * (R_ARENA - 28), x = Math.cos(a) * d, z = Math.sin(a) * d, s = .8 + r() * .75, rad = 1.55 * s; if (O.some(o => Math.hypot(o.x - x, o.z - z) < 9.5)) continue; if (this.kind === 1 && Math.abs(z - this.river(x)) < 8) continue; O.push({ x, z, r: rad, s, k: O.length }); }
   }
   makeField(def) {
     const F = this.field, k = this.kind, sd = def.seed;
     for (let j = 0; j < FIELD; j++) for (let i = 0; i < FIELD; i++) {
-      const x = ((i + .5) / FIELD - .5) * SPAN, z = ((j + .5) / FIELD - .5) * SPAN, o = (j * FIELD + i) * 4, rr = Math.hypot(x, z); let f = 1, b, ao = 1;
+      const x = ((i + .5) / FIELD - .5) * SPAN, z = ((j + .5) / FIELD - .5) * SPAN, o = (j * FIELD + i) * 4, rr = Math.hypot(x, z); let f = 1, b, ao = 1; if (rr > R_ARENA + 16) { F[o] = 200; F[o + 1] = k === 0 ? 40 : 255; F[o + 2] = F[o + 3] = 255; continue; }
       if (k === 0) { const wx = fbm(x * .05 + sd, z * .05, 3) * 1.6, wz = fbm(x * .05 + 9, z * .05 + sd, 3) * 1.6, e = voronoi(x * .055 + wx, z * .055 + wz)[0]; f = clamp(e * .95 + smooth(9, 3, rr) * .4 + smooth(R_ARENA - 1, R_ARENA + 4, rr) * -.3 + (fbm(x * .3, z * .3, 3) - .5) * .06); b = fbm(x * .07 + sd * 3, z * .07 + 4, 4); }
-      else if (k === 1) { const c = Math.abs(z - this.river(x)) / 26; f = clamp(c + (fbm(x * .16, z * .16 + sd, 4) - .5) * .14 + .02); const pond = Math.min(...[[-20, 27, 5], [24, -27, 5.5], [-29, -14, 4]].map(([a, q, w]) => Math.hypot(x - a, z - q) / (w * 5.2))); f = Math.min(f, clamp(pond + (fbm(x * .2, z * .2, 3) - .5) * .1)); b = clamp(fbm(x * .075 + sd, z * .075, 4) * 1.15 - .1 + smooth(.3, .12, f) * .5); }
+      else if (k === 1) { const c = Math.abs(z - this.river(x)) / 26; f = clamp(c + (fbm(x * .16, z * .16 + sd, 4) - .5) * .14 + .02); const pond = Math.min(...[[-20, 40, 6], [24, -34, 6], [-62, -30, 6], [58, 44, 7], [-40, 64, 5.5], [10, 70, 6], [-14, -66, 7], [66, -30, 5.5]].map(([a, q, w]) => Math.hypot(x - a, z - q) / (w * 5.2))); f = Math.min(f, clamp(pond + (fbm(x * .2, z * .2, 3) - .5) * .1)); b = clamp(fbm(x * .075 + sd, z * .075, 4) * 1.15 - .1 + smooth(.3, .12, f) * .5); }
       else { b = clamp(fbm(x * .06 + sd, z * .06, 4) * 1.9 - .9 + smooth(R_ARENA - 8, R_ARENA + 2, rr) * .4); }
       for (const q of this.obstacles) { const d = Math.hypot(x - q.x, z - q.z) - q.r; if (d < 3.2) { ao = Math.min(ao, lerp(.25, 1, smooth(-.4, 2.2, d))); if (k === 0) f = Math.max(f, lerp(.5, 0, smooth(0, 3.2, d))); b = lerp(b, 1, smooth(3, 0, d) * .7); } }
       F[o] = clamp(b) * 255; F[o + 1] = f * 255; F[o + 2] = ao * 255; F[o + 3] = 255;
     }
   }
   scatter(G, geo, mat, list, shadow) { // instances, split into quarters of the map so off-screen ones are skipped
-    const m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), n = list.length > 24 ? 4 : 2, Q = [...Array(n * n)].map(() => []), cell = v => clamp(Math.floor((v / (R_ARENA + 10) * .5 + .5) * n), 0, n - 1); for (const p of list) Q[cell(p.x) + n * cell(p.z)].push(p); geo.computeBoundingSphere();
+    const m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), n = list.length > 80 ? 8 : list.length > 24 ? 4 : 2, Q = [...Array(n * n)].map(() => []), cell = v => clamp(Math.floor((v / (R_ARENA + 10) * .5 + .5) * n), 0, n - 1); for (const p of list) Q[cell(p.x) + n * cell(p.z)].push(p); geo.computeBoundingSphere();
     for (const L of Q) { if (!L.length) continue; const im = new T.InstancedMesh(geo, mat, L.length), c = new T.Color(); L.forEach((p, i) => { q.setFromEuler(e.set(p.tx || 0, p.a || 0, p.tz || 0)); m.compose(new T.Vector3(p.x, p.y || 0, p.z), q, new T.Vector3(p.s, p.s * (p.h || 1), p.s)); im.setMatrixAt(i, m); const v = p.v || 1; im.setColorAt(i, c.setRGB(v, v, v)); }); im.computeBoundingSphere(); im.boundingSphere.radius += 2; im.castShadow = !!shadow; im.receiveShadow = true; G.add(im); }
   }
   makeProps(def, G) {
     const r = rng(def.seed * 131 + 7), k = this.kind, low = this.low ? .55 : 1, solid = propMaterial({ rough: k === 2 ? .7 : .9 }), leaf = propMaterial({ rough: .5, double: 1, sway: k === 2 ? 1.7 : .6 }), O = this.obstacles;
     const free = (x, z, m = 1) => O.every(o => Math.hypot(o.x - x, o.z - z) > o.r + m);
-    const spots = (n, f = {}) => { const L = []; let t = 0; n = Math.round(n * (f.keep ? 1 : low)); while (L.length < n && t++ < n * 12) { const a = r() * TAU, d = Math.sqrt(r()) * (R_ARENA + (f.out ?? 6)), x = Math.cos(a) * d, z = Math.sin(a) * d; if (!free(x, z, f.gap ?? .3) || (f.min && d < f.min)) continue; const q = this.fieldAt(x, z); if (k < 2 && q < (f.dry ?? this.floodLevel * .55)) continue; if (f.clump && fbm(x * .13 + f.clump, z * .13, 3) < .52) continue; L.push({ x, z, a: r() * TAU, s: (f.s || 1) * (.65 + r() * .75), v: .75 + r() * .45, tx: (r() - .5) * (f.tilt || 0), tz: (r() - .5) * (f.tilt || 0) }); } return L; };
+    const spots = (n, f = {}) => { const L = []; let t = 0; n = Math.round(n * 3.6 * (f.keep ? 1 : low)); while (L.length < n && t++ < n * 12) { const a = r() * TAU, d = Math.sqrt(r()) * (R_ARENA + (f.out ?? 6)), x = Math.cos(a) * d, z = Math.sin(a) * d; if (!free(x, z, f.gap ?? .3) || (f.min && d < f.min)) continue; const q = this.fieldAt(x, z); if (k < 2 && q < (f.dry ?? this.floodLevel * .55)) continue; if (f.clump && fbm(x * .13 + f.clump, z * .13, 3) < .52) continue; L.push({ x, z, a: r() * TAU, s: (f.s || 1) * (.65 + r() * .75), v: .75 + r() * .45, tx: (r() - .5) * (f.tilt || 0), tz: (r() - .5) * (f.tilt || 0) }); } return L; };
     const near = (n, f) => { const L = []; for (const o of O) for (let i = 0; i < n; i++) { const a = r() * TAU, d = o.r * (f.d || 1.05) + r() * (f.w ?? .9); L.push({ x: o.x + Math.cos(a) * d, z: o.z + Math.sin(a) * d, a: r() * TAU, s: f.s * (.6 + r() * .7), v: .75 + r() * .45, y: f.y || 0 }); } return L; };
-    const rim = (n, s, off = 3, jit = 5) => [...Array(n)].map((_, i) => { const a = (i + r() * .6) / n * TAU, d = R_ARENA + off + r() * jit; return { x: Math.cos(a) * d, z: Math.sin(a) * d, a: r() * TAU, s: s * (.75 + r() * .6), v: .7 + r() * .4, h: .8 + r() * .7 }; });
+    const rim = (n, s, off = 3, jit = 5) => [...Array(n *= 2)].map((_, i) => { const a = (i + r() * .6) / n * TAU, d = R_ARENA + off + r() * jit; return { x: Math.cos(a) * d, z: Math.sin(a) * d, a: r() * TAU, s: s * (.75 + r() * .6), v: .7 + r() * .4, h: .8 + r() * .7 }; });
     const ob = (i, n, m = 1) => O.filter(o => o.k % n === i).map(o => ({ x: o.x, z: o.z, a: r() * TAU, s: o.r * m, v: .9 + r() * .3 }));
     if (k === 0) {
       this.scatter(G, basaltG(1, 10), solid, ob(0, 3, .72), 1); this.scatter(G, basaltG(2, 9), solid, ob(1, 3, .74), 1); this.scatter(G, rockG(3, 9, 0x2a2022, 0x6a5a58), solid, ob(2, 3, 1.2), 1);
@@ -184,7 +184,7 @@ export class World {
     if (k !== 2) this.fish = null;
     this.makeBackdrop(def, G);
   }
-  makeBackdrop(def, G) { if (this.kind) return; const g = new T.ConeGeometry(46, 44, 60, 24, true), P = g.attributes.position, C = []; for (let i = 0; i < P.count; i++) { const a = Math.atan2(P.getZ(i), P.getX(i)), y = P.getY(i), t = (y + 22) / 44, n = fbm(a * 4 + 9, t * 5, 5); const cut = Math.min(y, 15 + n * 3), k = 1 + (n - .5) * .5; P.setXYZ(i, P.getX(i) * k + Math.cos(a) * 5, cut, P.getZ(i) * k + Math.sin(a) * 5); const lv = smooth(.045, .0, Math.abs(fbm(a * 2.2, t * 1.4 + 3, 4) - .5)) * smooth(.2, .7, t); C.push(...mix3(mix3(col(0x120a0a), col(0x3a2422), n), [3.2, .7, .08], lv)); } g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.computeVertexNormals(); const m = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, fog: false })); m.position.set(-14, 12, -128); G.add(m); }
+  makeBackdrop(def, G) { if (this.kind) return; const g = new T.ConeGeometry(46, 44, 60, 24, true), P = g.attributes.position, C = []; for (let i = 0; i < P.count; i++) { const a = Math.atan2(P.getZ(i), P.getX(i)), y = P.getY(i), t = (y + 22) / 44, n = fbm(a * 4 + 9, t * 5, 5); const cut = Math.min(y, 15 + n * 3), k = 1 + (n - .5) * .5; P.setXYZ(i, P.getX(i) * k + Math.cos(a) * 5, cut, P.getZ(i) * k + Math.sin(a) * 5); const lv = smooth(.045, .0, Math.abs(fbm(a * 2.2, t * 1.4 + 3, 4) - .5)) * smooth(.2, .7, t); C.push(...mix3(mix3(col(0x120a0a), col(0x3a2422), n), [3.2, .7, .08], lv)); } g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.computeVertexNormals(); const m = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, fog: false })); m.scale.setScalar(1.5); m.position.set(-14, 18, -190); G.add(m); }
   makeFish(G) { const n = 54, b = new T.SphereGeometry(.2, 10, 7); b.scale(.42, .75, 1.25); const t = new T.ConeGeometry(.15, .24, 4); t.scale(.3, 1, 1); t.rotateX(Math.PI / 2); t.translate(0, 0, -.32); const g = merge([paintBy(b, (x, y, z) => Math.abs(z - .06) < .055 ? [1, 1, 1] : [1, .62, .1]), paint(t, 0xffb040)]), im = new T.InstancedMesh(g, propMaterial({ rough: .35 }), n); im.frustumCulled = false; const c = new T.Color(), pal = [0xffffff, 0x60c0ff, 0xffe060]; const S = [...Array(n)].map((_, i) => { im.setColorAt(i, c.set(pal[(i / 18) | 0])); return { s: (i / 18) | 0, o: hash(i, 3) * TAU, r: 1 + hash(i, 5) * 1.8, h: 1.6 + hash(i, 9) * 1.4 }; }); im.castShadow = true; G.add(im); im.userData.S = S; return im; }
   setRing(r) { if (this.gu) this.gu.uRing.value = r; }
   update(dt, t, focus) {
