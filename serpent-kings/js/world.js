@@ -8,7 +8,7 @@ const FIELD = 384, SPAN = 128;           // the map of lava, water and ground ty
 const LOOK = {
   volcano: { sky: [0x5c3a34, 0x140c10], sun: 0xffb48a, si: 2.5, sp: [-7, 12, 3], fog: [0x1d0c0a, .0125], env: .75, exp: 1.2, rim: 0xff6a30, ra: .16, a: 'volcano_a', b: 'volcano_b', tile: 13, tint: [1.02, 1.02, 1.06], bg: 0x1d0c0a },
   jungle: { sky: [0xc8dcb8, 0x33492c], sun: 0xfff0c8, si: 3.3, sp: [-6, 12, 4], fog: [0x3c573a, .0135], env: .7, exp: 1, rim: 0xe0ffb0, ra: .28, a: 'jungle_a', b: 'jungle_b', tile: 14, tint: [1.05, 1.05, 1], bg: 0x3c573a },
-  reef: { sky: [0xa8f0ff, 0x1a6a90], sun: 0xf0ffff, si: 3, sp: [-4, 13, 3], fog: [0x17789a, .015], env: .62, exp: .95, rim: 0x90f4ff, ra: .4, a: 'reef_a', b: 'reef_b', tile: 14, tint: [.62, .86, .88], bg: 0x17789a },
+  reef: { sky: [0xa8f0ff, 0x1a6a90], sun: 0xf0ffff, si: 3, sp: [-4, 13, 3], fog: [0x0c5678, .015], env: .6, exp: 1, rim: 0x90f4ff, ra: .4, a: 'reef_a', b: 'reef_b', tile: 14, tint: [.17, .38, .52], bg: 0x0c5678 },
 };
 const TX = new T.TextureLoader(), texCache = {};
 const loadTex = (f, srgb) => texCache[f] || (texCache[f] = new Promise((ok, no) => TX.load('tex/' + f, t => { t.wrapS = t.wrapT = T.RepeatWrapping; if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; ok(t); }, undefined, () => { delete texCache[f]; no(new Error('Could not load ' + f)); })));
@@ -121,7 +121,7 @@ export class World {
     const [A, An, B, Bn, Lv, Wt, No] = await Promise.all(files.map(([f, s]) => loadTex(f, s).then(t => { progress(++n / files.length); return t; })));
     if (this.group) { this.scene.remove(this.group); this.group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } if (o.isInstancedMesh) o.dispose(); }); }
     const G = this.group = new T.Group(); this.scene.add(G); shared.uCaus.value = Wt; NOISE_U.uNoise.value = No;
-    this.kind = def.id === 'volcano' ? 0 : def.id === 'jungle' ? 1 : 2; shared.uCausAmt.value = this.kind === 2 ? .42 : 0; shared.uRimCol.value.set(L.rim); shared.uRim.value = L.ra;
+    this.kind = def.id === 'volcano' ? 0 : def.id === 'jungle' ? 1 : 2; shared.uCausAmt.value = this.kind === 2 ? .6 : 0; shared.uRimCol.value.set(L.rim); shared.uRim.value = L.ra;
     this.baseLevel = this.level = [.075, .13, 0][this.kind]; this.floodLevel = [.235, .36, 0][this.kind]; this.whirl = 0;
     this.makeObstacles(def); this.makeField(def);
     const ft = this.fieldTex = new T.DataTexture(this.field, FIELD, FIELD, T.RGBAFormat); ft.minFilter = ft.magFilter = T.LinearFilter; ft.needsUpdate = true;
@@ -176,9 +176,9 @@ export class World {
       const pal = [[0xb83a5a, 0xff9ab0], [0xd86a20, 0xffc070], [0x7a3ab0, 0xd8a0ff], [0xc8a020, 0xfff0a0]];
       this.scatter(G, brainG(3, 0x8a6a28, 0xe8c860), solid, ob(0, 3, 1.05), 1); this.scatter(G, rockG(5, 9, 0x5a5448, 0xa89a80, 0xb05a78), solid, ob(1, 3, 1.22), 1); this.scatter(G, brainG(8, 0x2a6a5a, 0x7ad8a8), solid, ob(2, 3, 1.05), 1);
       this.scatter(G, rockG(6, 5, 0x3a4a50, 0x8a8c80, 0x8a5a7a), solid, rim(36, 3.6, 4.5, 6), 1);
-      pal.forEach(([a, b], i) => { const g = branchCoralG(i + 2, a, b); this.scatter(G, g, solid, [...spots(13, { s: .62, gap: 1, clump: i * 7 + 2, min: 13 }), ...near(1, { s: .6, d: 1.1, w: .4 }), ...rim(16, 1.7, 0, 5)], 1); });
+      pal.forEach(([a, b], i) => { const g = branchCoralG(i + 2, a, b); this.scatter(G, g, solid, [...spots(20, { s: .6, gap: 1, clump: i * 7 + 2, min: 7 }), ...near(1, { s: .6, d: 1.1, w: .4 }), ...rim(16, 1.7, 0, 5)], 1); });
       this.scatter(G, fanG(0x9a2a80, 0xf080c8), leaf, [...near(1, { s: .9, d: 1.05, w: .3 }), ...rim(26, 2, 0, 5), ...spots(14, { s: .8, clump: 14, min: 14 })], 1); this.scatter(G, tubesG(0x5a30a0, 0xe8a0ff), solid, [...near(1, { s: .75, d: 1.15 }), ...rim(18, 1.6, 0, 4), ...spots(16, { s: .7, min: 15 })], 1);
-      this.scatter(G, plantG(8, .13, 1.6, 0x1a5a3a, 0x7ac860, .55, 6), leaf, [...spots(170, { s: .62, clump: 5 }), ...rim(70, 2.4, 0, 7)]); this.scatter(G, starG(0xff6a40), solid, spots(26, { s: .6 })); this.scatter(G, starG(0xb050d0), solid, spots(18, { s: .5 })); this.scatter(G, rockG(9, 3, 0x7a7060, 0xd8ccb0), solid, spots(100, { s: .2 }), 1);
+      this.scatter(G, plantG(8, .13, 1.6, 0x1a5a3a, 0x7ac860, .55, 6), leaf, [...spots(260, { s: .62, clump: 5 }), ...rim(70, 2.4, 0, 7)]); this.scatter(G, starG(0xff6a40), solid, spots(26, { s: .6 })); this.scatter(G, starG(0xb050d0), solid, spots(18, { s: .5 })); this.scatter(G, rockG(9, 3, 0x7a7060, 0xd8ccb0), solid, spots(100, { s: .2 }), 1);
       this.fish = this.makeFish(G);
     }
     if (k !== 2) this.fish = null;

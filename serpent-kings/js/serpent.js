@@ -121,7 +121,7 @@ export function headGeometry(s, lod) {
   // inside of the mouth
   const inner = (up) => (a, b) => { const q = .01 + a * (qm - .01), m = mouth(q), e = surf(q, m), s1 = b * 2 - 1, [, u, l] = prof(q), bow = (1 - s1 * s1) * (up ? u * .55 : -l * .55); const d = lerp(1, .12, smooth(.3, 1, a)); return { p: [e[0] * s1 * .97, e[1] + bow, e[2]], c: [.62 * d, .1 * d, .13 * d], k: [0, 0, .32, 0], j: (up ? -.46 : .8) * jw(q) }; };
   B.grid(hi ? 10 : 5, hi ? 10 : 6, inner(true), true); B.grid(hi ? 10 : 5, hi ? 10 : 6, inner(false));
-  B.add(new T.CircleGeometry(.75, 14).translate(0, -.05, -qm * HEAD * .93), () => ({ c: [.02, .004, .006], k: [0, 0, 1, 0] }));
+  B.add(new T.CircleGeometry(.75, 14).scale(1, .5, 1).translate(0, .02, -qm * HEAD * .93), () => ({ c: [.02, .004, .006], k: [0, 0, 1, 0] }));
   // eyes
   const eq = h.eyeQ || .36, er = (h.eye || .22), ep = surf(eq, .95), J = -.46;
   const eyes = h.eyes || [[eq, ep[0] * .8, ep[1] - .03, er]];

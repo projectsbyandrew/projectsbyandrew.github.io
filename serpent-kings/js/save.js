@@ -1,7 +1,7 @@
 // Progress, kept on this phone.
 import { SNAKES, ARENAS, UPGRADES } from './data.js';
 const KEY = 'serpent-kings-1';
-const fresh = () => ({ v: 1, coins: 0, up: { start: 0, speed: 0, food: 0 }, snakes: ['green'], skin: 'green', arena: 0, tier: 0, won: { volcano: 0, jungle: 0, reef: 0 }, st: { kills: 0, best: 0, orbs: 0, rounds: 0, gems: 0 }, daves: [], played: { volcano: 0, jungle: 0, reef: 0 }, name: '', friends: [], music: .8, sfx: 1, shake: true, buzz: true, light: false, taught: 0 });
+const fresh = () => ({ v: 1, coins: 0, up: { start: 0, speed: 0, food: 0 }, snakes: ['green'], skin: 'green', arena: 0, tier: 0, won: { volcano: 0, jungle: 0, reef: 0 }, st: { kills: 0, best: 0, orbs: 0, rounds: 0, gems: 0 }, daves: [], played: { volcano: 0, jungle: 0, reef: 0 }, name: '', friends: [], music: .8, sfx: 1, shake: true, buzz: true, light: false, taught: 0, seen: 0, pending: null });
 export const save = fresh();
 try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && o.v === 1) { for (const k in save) if (o[k] !== undefined) save[k] = save[k] && typeof save[k] === 'object' && !Array.isArray(save[k]) ? { ...save[k], ...o[k] } : o[k]; } } catch {}
 export function store() { try { localStorage.setItem(KEY, JSON.stringify(save)); return true; } catch { return false; } }

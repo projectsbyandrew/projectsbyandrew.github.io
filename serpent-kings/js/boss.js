@@ -69,7 +69,7 @@ export class Boss {
     if (this.state === 'enter' && this.t < 1.5) return;
     if (this.guard <= 0) for (const c of this.spots) if (c.on && c.up && Math.hypot(p.x - c.x, p.z - c.z) < s.rad * 1.15 + p.rad * 1.05 + .25 && g.biteT <= 0) return this.bite(c);
     if (s.under) return; const t = s.touch(p.x, p.z, p.rad * .55); if (t < 0) return; const head = t < s.rad * 2.6, a = Math.atan2(p.x - s.hitX, p.z - s.hitZ);
-    if ((head && this.state !== 'tired' && this.stagger <= 0) || this.state === 'charge') g.hurt(a); else g.bounce(p, a);
+    if ((head && this.state !== 'tired' && this.stagger <= 0 && (this.tier || this.state !== 'roam')) || this.state === 'charge') g.hurt(a); else g.bounce(p, a);
   }
   bite(c) {
     const g = this.g, s = this.s, p = g.player; c.hp -= 1; c.hit = 1; g.biteT = .55; p.jaw = 1; p.chomp = .2; s.tint = .85; s.tintC = [1, 1, 1]; const a = Math.atan2(p.x - c.x, p.z - c.z); g.knock(p, Math.sin(a), Math.cos(a), 15, 0); p.inv = Math.max(p.inv, .9); this.guard = c.hp > 0 ? .5 : 3.2; g.stop(.09); g.shake(.8); g.sfx('crystal'); g.parts.burst(c.hp > 0 ? 14 : 34, { x: c.x, z: c.z, y: 2.6, t: P.SHARD, c: this.set.gem, s: .36, life: 1, g: 13, k: 1.5 }, 9, 1); g.fx.ring(c.x, c.z, 5, this.set.gem);
