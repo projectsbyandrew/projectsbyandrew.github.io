@@ -41,9 +41,9 @@ export const POWERS = {
   web: { name: 'Web Trap', cd: 12, dur: .5, icon: 'web', tip: 'Drop a sticky web that holds rivals still.' },
 };
 export const ARENAS = [
-  { id: 'volcano', name: 'Volcano', boss: 'Magmaw', bossTitle: 'The snake under the mountain', event: 'The lava is rising', eventTip: 'Stay on the dark rock', accent: '#ff7a30', orb: 0xffa030, big: 0x30e8d8, seed: 11 },
-  { id: 'jungle', name: 'Jungle', boss: 'Old Mossback', bossTitle: 'Older than the trees', event: 'The river is flooding', eventTip: 'Deep water carries you away', accent: '#a8dc3c', orb: 0xffe060, big: 0xff60d8, seed: 23 },
-  { id: 'reef', name: 'Coral reef', boss: 'The Drowned King', bossTitle: 'He wants his crown back', event: 'A whirlpool is opening', eventTip: 'Pearls inside. So is trouble', accent: '#3fe0dc', orb: 0xffb0d8, big: 0xffcf50, seed: 37 },
+  { id: 'jungle', name: 'Jungle', boss: 'Old Mossback', bossTitle: 'Older than the trees', event: 'The river is flooding', eventTip: 'Deep water carries you away', tough: .9, crystals: -1, accent: '#a8dc3c', orb: 0xffe060, big: 0xff60d8, seed: 23 },
+  { id: 'reef', name: 'Coral reef', boss: 'The Drowned King', bossTitle: 'He wants his crown back', event: 'A whirlpool is opening', eventTip: 'Pearls inside. So is trouble', tough: 1, crystals: 0, accent: '#3fe0dc', orb: 0xffb0d8, big: 0xffcf50, seed: 37 },
+  { id: 'volcano', name: 'Volcano', boss: 'Magmaw', bossTitle: 'The snake under the mountain', event: 'The lava is rising', eventTip: 'Stay on the dark rock', tough: 1.1, crystals: 1, accent: '#ff7a30', orb: 0xc8ff50, big: 0x30e8d8, seed: 11 },
 ];
 // Three crowns per arena. Each one starts rivals higher and makes the boss quicker.
 export const CROWNS = [

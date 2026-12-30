@@ -13,8 +13,8 @@ const o1 = {}, wc = new T.Color(), C = h => new T.Color(h), RED = C(0xff4030);
 
 export class Boss {
   constructor(g, arena, crown, snake) {
-    this.g = g; this.kind = arena.id; this.set = SET[arena.id]; this.m = crown.boss; this.tier = g.crownIdx; this.s = snake;
-    const n = 5 + this.tier; snake.reset({ boss: true, name: arena.boss, lvl: 999, dir: 0, x: 0, z: -RING * .55, fixed: { rad: 2.05, len: 30 + n * 2.2 }, headUp: .5 }); snake.rad = 2.05; snake.len = snake.fixed.len; snake.emerge = 0; snake.evo = 2; snake.evoT = [1, 1, 0]; snake.speed = 7;
+    this.g = g; this.kind = arena.id; this.set = SET[arena.id]; this.m = crown.boss * arena.tough; this.tier = g.crownIdx; this.s = snake;
+    const n = Math.min(7, 5 + this.tier + arena.crystals); snake.reset({ boss: true, name: arena.boss, lvl: 999, dir: 0, x: 0, z: -RING * .55, fixed: { rad: 2.05, len: 30 + n * 2.2 }, headUp: .5 }); snake.rad = 2.05; snake.len = snake.fixed.len; snake.emerge = 0; snake.evo = 2; snake.evoT = [1, 1, 0]; snake.speed = 7;
     this.total = n; this.spots = [...Array(n)].map((_, i) => ({ f: lerp(.2, .8, i / (n - 1)), hp: g.player.lvl >= crown.target ? 1 : 2, on: true, x: 0, z: 0, hit: 0 })); this.max = this.spots.reduce((a, s) => a + s.hp, 0) + 1;
     this.state = 'enter'; this.t = 0; this.last = ''; this.shots = []; this.waves = []; this.mines = []; this.beam = null; this.turn = 1; this.stagger = 0; this.angry = 0; this.guard = 0; this.gem = C(this.set.gem); this.col = C(this.set.col); this.crystalsOn = false;
   }
