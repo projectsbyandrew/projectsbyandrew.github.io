@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8">
+<title>Serpent Kings TEST</title>
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="Serpent Kings is a 3D snake battle game for phones and computers. Steer with one thumb (the only control you need), eat orbs and smaller snakes, grow horns, spikes and wings, and take the crown. Three lands (jungle, coral reef, volcano) change mid-round; outgrow the giant snake that lives there and eat it to win. Twelve snakes to earn, upgrades and saved progress. No ads. Like an io snake game played against the computer.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07130e">
+<link rel="stylesheet" href="game.css">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Serpent TEST">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preload" href="font/rakkas.woff2" as="font" type="font/woff2" crossorigin>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+</head><body>
+<div id="stage">
+  <canvas id="view"></canvas>
+  <div class="layer" id="edgeglow"></div>
+  <div class="layer" id="tags"></div>
+  <div class="layer shade" id="hud" hidden>
+    <div id="lvl"><span class="num">1</span><small>level<br><b></b></small><div id="xp"><i></i></div></div>
+    <div id="goal"><span></span><b class="num"></b><div><i></i></div></div>
+    <button id="pause" class="round" aria-label="Pause"></button>
+    <ol id="rank"></ol>
+    <div id="hearts" hidden></div>
+    <div id="boss" hidden><h3></h3><div id="hp"></div></div>
+    <div id="hint" role="status"></div>
+    <div id="stick"><i></i></div>
+    <button id="power" aria-label="Use power" hidden></button>
+  </div>
+  <div class="layer" id="toast"><h2></h2><p></p></div>
+  <div class="layer" id="combo"></div>
+  <div class="layer" id="count"></div>
+  <div class="layer" id="flash"></div>
+  <div id="screens"></div>
+  <div class="layer" id="load"><h1 style="font-size:64px;color:var(--gold)">Serpent Kings</h1><div class="track"><i></i></div><p id="loadmsg">Waking the snakes</p></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body></html>
