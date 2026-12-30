@@ -6,6 +6,7 @@ export const KINDS = {
   grazer: { flee: 9, hunt: 0, speed: .9, brave: .7 },     // eats orbs, minds its own business
   coward: { flee: 15, hunt: 0, speed: .93, brave: 1 },    // runs early, boosts away
   hunter: { flee: 8, hunt: 17, speed: .95, brave: 1 },    // picks a smaller snake and goes for it
+  giant: { flee: -99, hunt: 0, speed: .6, brave: 1 },     // the one to outgrow: slow, calm, everywhere
   ambusher: { flee: 7, hunt: 9, speed: .88, brave: 1, lurk: 1 }, // waits by a rock, then strikes
 };
 const T = {};
